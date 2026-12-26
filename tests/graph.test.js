@@ -157,7 +157,7 @@ describe('graph.js — ResidualGraph', () => {
     assertEqual(abFwd.capacity, 400);
     assertEqual(baFwd.capacity, 300);
 
-    // Augment A -> B by 250
+    // Tăng luồng A -> B thêm 250
     residual.augment(abFwd, 250);
     assertEqual(abFwd.flow, 250);
     assertEqual(residual.residualCapacity(abFwd), 150);
@@ -167,11 +167,11 @@ describe('graph.js — ResidualGraph', () => {
     assertEqual(abRev.flow, -250);
     assertEqual(residual.residualCapacity(abRev), 250);
 
-    // Opposing original edge B -> A must remain untouched
+    // Cạnh gốc đối chiều B -> A phải giữ nguyên không bị ghi đè
     assertEqual(baFwd.flow, 0);
     assertEqual(residual.residualCapacity(baFwd), 300);
 
-    // Push back 100 along the reverse edge of A -> B
+    // Đẩy ngược lại 100 dọc theo cạnh ngược của A -> B
     residual.augment(abRev, 100);
     assertEqual(abFwd.flow, 150);
     assertEqual(residual.residualCapacity(abFwd), 250);
@@ -225,21 +225,21 @@ describe('graph.js — ResidualGraph', () => {
     assertThrows(() => residual.augment(st, Infinity), RangeError);
     assertThrows(() => residual.augment(st, -Infinity), RangeError);
 
-    // 0.1 + 0.2 should succeed cleanly on capacity 0.3 despite IEEE 754 representation
+    // 0.1 + 0.2 phải thành công gọn trên sức chứa 0.3 dù có sai số số thực IEEE 754
     residual.augment(st, 0.1);
     residual.augment(st, 0.2);
     assertTruthy(Math.abs(residual.residualCapacity(st)) < 1e-9);
 
-    // Snapshot isolation from later graph mutations
+    // Đảm bảo bản chụp mạng thặng dư độc lập khi đồ thị gốc bị sửa sau đó
     graph.addTransaction({ from: 'S', to: 'T', money: 500, atm: 'ATM02' });
     graph.addTransaction({ from: 'T', to: 'U', money: 100, atm: 'ATM02' });
     assertEqual(st.capacity, 0.3);
     assertEqual(residual.nodes.size, 2);
 
-    // Foreign edge throws RangeError
+    // Cạnh ngoại lai (không thuộc mạng thặng dư) phải ném RangeError
     assertThrows(() => residual.augment({ from: 'S', to: 'T', capacity: 1, flow: 0, rev: 0 }, 0.1), RangeError);
 
-    // dispose() is idempotent and Wasm calls after dispose() throw clearly
+    // dispose() gọi nhiều lần vẫn an toàn và mọi lời gọi Wasm sau dispose() phải báo lỗi rõ
     residual.dispose();
     residual.dispose();
     assertThrows(() => residual.augment(st, 0.1), Error);

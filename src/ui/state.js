@@ -11,9 +11,8 @@ const VALID_FEATURE_TABS = new Set(['stats', 'cycles', 'maxflow']);
 const VALID_LAYOUTS = new Set(['cose', 'circle', 'breadthfirst', 'grid']);
 
 /**
- * Observable client-side state manager for the visualizer.
- * Keeps `rawText` as the single source of truth so sample loading,
- * text pasting, and form entry remain 100% synchronized.
+ * Trình quản lý trạng thái phía client (có thể đăng ký lắng nghe thay đổi).
+ * Giữ `rawText` làm nguồn dữ liệu gốc duy nhất để 3 cách nhập (mẫu, dán text, biểu mẫu) luôn đồng bộ.
  */
 export class AppState {
   constructor() {
@@ -45,7 +44,7 @@ export class AppState {
   }
 
   /**
-   * Subscribe to state changes. Returns an unsubscribe function.
+   * Đăng ký lắng nghe thay đổi trạng thái. Trả về hàm hủy đăng ký.
    *
    * @param {(state: object, meta: { reason: string, graphChanged: boolean }) => void} listener
    * @returns {() => void}
@@ -98,7 +97,7 @@ export class AppState {
       lastStatusMessage: statusMessage || defaultMsg,
     };
 
-    // Free the replaced C++ BankAnalyzer instance on the Wasm heap
+    // Giải phóng thể hiện BankAnalyzer C++ cũ trên vùng nhớ Wasm
     prev.graph?.dispose?.();
 
     this.#emit('data', true);

@@ -5,7 +5,7 @@ import { formatMoney } from './format.js';
 const FIELD_NAMES = ['from', 'to', 'money', 'timePoint', 'atm'];
 
 /**
- * Compute sample metadata dynamically from core parser so card badges never drift.
+ * Tính trước thông tin tóm tắt cho từng bộ dữ liệu mẫu trực tiếp từ parser để nhãn không bị lệch.
  */
 function buildSampleMetadata() {
   return Object.values(SAMPLES).map((sample) => {
@@ -33,11 +33,11 @@ function createBadge(text, className) {
 }
 
 /**
- * Controller for the left input sidebar:
- * - Built-in sample datasets
- * - Raw text paste & parse
- * - Single transaction form with inline validation & accessible error summary
- * - Line-level validation diagnostics with jump-to-line
+ * Bộ điều khiển cột nhập liệu bên trái:
+ * - Bộ dữ liệu mẫu dựng sẵn
+ * - Dán văn bản thô & phân tích
+ * - Biểu mẫu thêm từng giao dịch kèm kiểm tra tại chỗ & hộp tóm tắt lỗi hỗ trợ bàn phím
+ * - Chẩn đoán lỗi/cảnh báo theo dòng có hỗ trợ nhảy thẳng tới dòng lỗi
  */
 export class InputPanel {
   /**
@@ -132,7 +132,7 @@ export class InputPanel {
       this.textareaEl.focus();
     });
 
-    // Inline onBlur validation only after the user enters something (avoid premature errors)
+    // Chỉ kiểm tra tại chỗ khi rời ô nếu người dùng đã nhập giá trị (tránh báo lỗi quá sớm)
     for (const name of FIELD_NAMES) {
       const input = this.inputs[name];
       input.addEventListener('blur', () => {
@@ -144,7 +144,7 @@ export class InputPanel {
       input.addEventListener('input', () => {
         this.#clearFieldError(name);
         this.formFeedbackEl.classList.add('hidden');
-        // Cross-clear self-transfer warning between from & to when either changes
+        // Tự xóa cảnh báo tự chuyển giữa ô nguồn và ô đích khi người dùng sửa một trong hai ô
         if (name === 'from' && this.fieldErrors.to.classList.contains('field-warning')) {
           this.#clearFieldError('to');
         } else if (name === 'to' && this.fieldErrors.from.classList.contains('field-warning')) {
@@ -231,7 +231,7 @@ export class InputPanel {
     const result = this.appState.addTransactionFromForm(values);
 
     if (!result.ok) {
-      // Preserve every value the user entered so they can fix it quickly
+      // Giữ nguyên mọi giá trị người dùng đã nhập để tiện chỉnh sửa lại
       const targetField = result.issue.field ?? 'from';
       this.#setFieldFeedback(targetField, result.issue.message, result.severity);
 
@@ -258,7 +258,7 @@ export class InputPanel {
     this.formFeedbackEl.textContent = `Đã thêm: ${tx.from} → ${tx.to} · ${formatMoney(tx.money)} · ${tx.timePoint} (${tx.atm})`;
     this.formFeedbackEl.classList.remove('hidden');
 
-    // Clear amount for rapid entry while keeping endpoints/time/ATM convenient to tweak
+    // Xóa trống ô số tiền để nhập nhanh giao dịch tiếp theo, giữ lại các ô còn lại cho tiện chỉnh sửa
     this.inputs.money.value = '';
     this.inputs.money.focus();
   }
@@ -405,7 +405,7 @@ export class InputPanel {
   }
 
   render(state, meta) {
-    // Sync tabs & roving tabindex
+    // Đồng bộ trạng thái các tab và roving tabindex
     for (const btn of this.tabButtons) {
       const isActive = btn.dataset.inputTab === state.activeInputTab;
       btn.setAttribute('aria-selected', String(isActive));
@@ -415,7 +415,7 @@ export class InputPanel {
       panel.classList.toggle('hidden', key !== state.activeInputTab);
     }
 
-    // Keep textarea synchronized when data changed externally (sample or form)
+    // Giữ ô văn bản đồng bộ khi dữ liệu thay đổi từ bộ mẫu hoặc biểu mẫu
     if (this.lastSyncedRawText !== state.rawText) {
       this.textareaEl.value = state.rawText;
       this.lastSyncedRawText = state.rawText;

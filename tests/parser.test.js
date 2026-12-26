@@ -134,7 +134,7 @@ describe('parser.js — validateTransactionFields', () => {
       assertEqual(infRes.severity, 'error');
     }
 
-    // Round-trip special chars & Vietnamese UTF-8 through C++ JSON serializer
+    // Cho phép chạy qua các ký tự đặc biệt và tiếng Việt UTF-8 qua bộ xuất JSON của C++
     const special = parseTransactions('Tài"Khoản\\A B\t100\t08:00:00\tATM\x01việt');
     assertEqual(special.errors.length, 0);
     assertEqual(special.transactions[0].from, 'Tài"Khoản\\A');

@@ -133,14 +133,14 @@ void testGraphAndResidual() {
     bad.from = "A"; bad.to = "A"; bad.money = 100;
     check(!g.addTransaction(bad), "ignores self-transfer defensively");
 
-    // Residual graph opposing edges (A -> B and B -> A)
+    // Đồ thị thặng dư với 2 cạnh đối chiều (A -> B và B -> A)
     TransactionGraph bi;
     bi.addTransaction({1, 1, "A", "B", 10.0, "08:00:00", 28800, "ATM1"});
     bi.addTransaction({2, 2, "B", "A", 7.0, "08:01:00", 28860, "ATM1"});
     ResidualGraph rg = bi.buildResidualGraph();
     check(rg.getEdges("A").size() == 2 && rg.getEdges("B").size() == 2, "keeps opposing edges separate");
 
-    // Floating-point decimal augmentation
+    // Tăng luồng với số tiền thập phân
     TransactionGraph dec;
     dec.addTransaction({1, 1, "A", "B", 0.3, "08:00:00", 28800, "ATM1"});
     ResidualGraph drg = dec.buildResidualGraph();
@@ -156,7 +156,7 @@ void testGraphAndResidual() {
     }
     check(threw, "throws out_of_range when augmenting saturated edge");
 
-    // Try augmenting an invalid edge with rev = -1 and missing target (must fail cleanly without UB)
+    // Thử tăng luồng trên cạnh hỏng có rev = -1 và đỉnh đích không tồn tại (phải báo lỗi an toàn, không UB)
     ResidualEdge brokenEdge{"X", "NO_SUCH", 10.0, 0.0, true, -1};
     std::string brokenErr;
     check(!drg.tryAugment(brokenEdge, 1.0, brokenErr) && brokenEdge.flow == 0.0 && !brokenErr.empty(),
@@ -206,7 +206,7 @@ void testCycleDfs() {
           res3.cycles[0].nodes[2] == "T00003" && res3.cycles[0].nodes[3] == "T00001",
           "finds k=3 time-increasing cycle in basicCycle");
 
-    // Multi-cluster k=4 time-increasing cycle
+    // Chu trình k=4 theo thời gian tăng dần trên mẫu đa cụm
     TransactionGraph mg(parseTransactions(MULTI_CLUSTER_12_SAMPLE).transactions);
     CycleSearchOptions opt4;
     opt4.startAccount = "T00005";
@@ -217,7 +217,7 @@ void testCycleDfs() {
     check(res4.ok && res4.cycleCount == 1 && res4.cycles[0].nodes.size() == 5,
           "finds k=4 time-increasing cycle in multiCluster12");
 
-    // Truncation test
+    // Kiểm tra cắt gọn danh sách bước theo maxSteps
     CycleSearchOptions trunc;
     trunc.startAccount = "T00001";
     trunc.k = 3;
@@ -240,7 +240,7 @@ void testMaxFlow() {
     check(res.steps.size() >= 2 && res.steps.back().type == "min-cut" && res.steps.back().hasMinCut,
           "records self-contained steps ending with min-cut");
 
-    // True reverse-edge cancellation graph: S->A->B->T (len 3) first, then S->C->B->A->D->T (len 5)
+    // Đồ thị bắt buộc hoàn trả qua cạnh ngược: chạy S->A->B->T (3 cạnh) trước, sau đó S->C->B->A->D->T (5 cạnh)
     TransactionGraph rev;
     rev.addTransaction({1, 1, "S", "A", 1.0, "08:00:00", 28800, "ATM1"});
     rev.addTransaction({2, 2, "A", "B", 1.0, "08:01:00", 28860, "ATM1"});
@@ -259,7 +259,7 @@ void testMaxFlow() {
     check(rres.ok && approxEq(rres.maxFlow, 2.0) && approxEq(rres.minCut.totalCapacity, 2.0) && usedReverse,
           "uses reverse residual edge to cancel suboptimal augmenting path");
 
-    // Decimal capacities in computeMaxFlow
+    // Kiểm tra sức chứa thập phân trong computeMaxFlow
     TransactionGraph decFlow;
     decFlow.addTransaction({1, 1, "S", "A", 0.1, "08:00:00", 28800, "ATM1"});
     decFlow.addTransaction({2, 2, "S", "B", 0.2, "08:01:00", 28860, "ATM1"});
@@ -269,7 +269,7 @@ void testMaxFlow() {
     check(decRes.ok && approxEq(decRes.maxFlow, 0.3) && approxEq(decRes.minCut.totalCapacity, 0.3),
           "handles decimal capacities in computeMaxFlow");
 
-    // Unreachable sink
+    // Đỉnh đích không thể đi tới từ nguồn
     TransactionGraph disc;
     disc.addTransaction({1, 1, "S", "A", 10.0, "08:00:00", 28800, "ATM1"});
     disc.addTransaction({2, 2, "B", "T", 10.0, "08:01:00", 28801, "ATM1"});
@@ -277,7 +277,7 @@ void testMaxFlow() {
     check(dres.ok && approxEq(dres.maxFlow, 0.0) && dres.minCut.edges.empty(),
           "returns 0 flow and empty min-cut when disconnected");
 
-    // JSON escaping & number formatting checks
+    // Kiểm tra escape ký tự đặc biệt JSON và định dạng số an toàn
     std::string escaped = json::escapeString("A\"B\\C\b\f\r\n\t\x01việt");
     check(escaped == "\"A\\\"B\\\\C\\b\\f\\r\\n\\t\\u0001việt\"", "escapes JSON control chars and keeps UTF-8");
     check(json::formatNumber(-0.0) == "0" && json::formatNumber(std::nan("")) == "null",

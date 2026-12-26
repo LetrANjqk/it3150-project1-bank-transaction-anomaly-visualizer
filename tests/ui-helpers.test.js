@@ -34,19 +34,19 @@ describe('samples.js — multiCluster12 dataset', () => {
     assertEqual(summary.transactionCount, 18);
     assertEqual(summary.atmCount, 6);
 
-    // Parallel merged edges
+    // Cạnh song song được gộp tiền
     assertEqual(graph.getEdge('T00001', 'T00002').count, 2);
     assertEqual(graph.getEdge('T00001', 'T00002').totalMoney, 3500);
     assertEqual(graph.getEdge('T00005', 'T00009').count, 2);
     assertEqual(graph.getEdge('T00005', 'T00009').totalMoney, 3000);
 
-    // Bidirectional pairs
+    // Cặp cạnh ngược chiều nhau
     assertTruthy(graph.getEdge('T00003', 'T00004'));
     assertTruthy(graph.getEdge('T00004', 'T00003'));
     assertTruthy(graph.getEdge('T00007', 'T00008'));
     assertTruthy(graph.getEdge('T00008', 'T00007'));
 
-    // Time-increasing cycles of length 3 and 4 exist
+    // Tồn tại chu trình độ dài 3 và 4 theo thời gian tăng dần
     const c3 = findSimpleCycles(graph, {
       startAccount: 'T00001',
       k: 3,
@@ -137,7 +137,7 @@ describe('ui/graph-adapter.js — Cytoscape element & highlight builders', () =>
     assertDeepEqual(buildCytoscapeElements(null), { nodes: [], edges: [] });
     assertDeepEqual(buildCytoscapeElements(new TransactionGraph([])), { nodes: [], edges: [] });
 
-    // Accounts whose `from__to` strings collide: ("A__B" -> "C") vs ("A" -> "B__C")
+    // Hai cặp tài khoản bị va chạm nếu ghép chuỗi `from__to`: ("A__B" -> "C") và ("A" -> "B__C")
     const collisionGraph = new TransactionGraph([
       { from: 'A__B', to: 'C', money: 100, timePoint: '08:00:00', timeSeconds: 28800, atm: 'ATM1' },
       { from: 'A', to: 'B__C', money: 200, timePoint: '08:01:00', timeSeconds: 28860, atm: 'ATM1' },
@@ -276,7 +276,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     const beforeText = appState.getState().rawText;
     const beforeCount = appState.getState().graph.getSummary().transactionCount;
 
-    // Self-transfer warning must NOT mutate state
+    // Cảnh báo tự chuyển KHÔNG được làm thay đổi state
     const selfRes = appState.addTransactionFromForm({
       from: 'T00001',
       to: 'T00001',
@@ -288,7 +288,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertEqual(selfRes.severity, 'warning');
     assertEqual(appState.getState().rawText, beforeText);
 
-    // Invalid time error must NOT mutate state
+    // Lỗi định dạng giờ KHÔNG được làm thay đổi state
     const badTime = appState.addTransactionFromForm({
       from: 'T00001',
       to: 'T00007',
@@ -301,7 +301,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertEqual(badTime.issue.field, 'timePoint');
     assertEqual(appState.getState().rawText, beforeText);
 
-    // Internal whitespace or leading # must be rejected cleanly with exact field metadata
+    // Chặn khoảng trắng nội bộ hoặc tiền tố # kèm đúng thông tin trường lỗi
     const spaceInFrom = appState.addTransactionFromForm({
       from: 'ACC 1',
       to: 'T00007',
@@ -335,7 +335,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertEqual(atmKeywordInMoney.issue.field, 'money');
     assertEqual(appState.getState().rawText, beforeText);
 
-    // Valid transaction appends to rawText, rebuilds graph, clears activeSampleId
+    // Giao dịch hợp lệ được nối vào rawText, dựng lại đồ thị và xóa activeSampleId
     const okRes = appState.addTransactionFromForm({
       from: 'T00001',
       to: 'T00007',
@@ -404,7 +404,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     const events = [];
     appState.subscribe((_, meta) => events.push(meta));
 
-    // Add first tx on empty rawText (no leading newline)
+    // Thêm giao dịch đầu tiên khi rawText rỗng (không có dòng trống đầu)
     const first = appState.addTransactionFromForm({
       from: 'A',
       to: 'B',
@@ -415,7 +415,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertEqual(first.ok, true);
     assertEqual(appState.getState().rawText, 'A B 100 08:00:00 ATM01');
 
-    // Trailing CRLF whitespace should not leave blank lines
+    // Khoảng trắng CRLF ở cuối không được để lại dòng trống thừa
     appState.loadRawText('A B 100 08:00:00 ATM01\r\n   \r\n');
     const second = appState.addTransactionFromForm({
       from: 'B',
@@ -427,7 +427,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertEqual(second.ok, true);
     assertEqual(appState.getState().rawText, 'A B 100 08:00:00 ATM01\nB C 200 08:10:00 ATM02');
 
-    // Preserve valid edge & ATM on mixed re-parse; prune when removed
+    // Giữ lại cạnh & ATM hợp lệ khi phân tích lại dữ liệu hỗn hợp; tự gỡ khi bị xóa
     appState.selectEdge('A', 'B');
     appState.setAtmFilter('ATM01');
     const mixed = appState.loadRawText('A B 500 08:00:00 ATM01\nA A 10 08:01:00 ATM01\nBAD');
@@ -436,7 +436,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     assertDeepEqual(appState.getState().selectedEdge, { from: 'A', to: 'B' });
     assertEqual(appState.getState().activeAtm, 'ATM01');
 
-    // clearDetail clears selectedEdge without clearing activeAtm
+    // clearDetail chỉ bỏ chọn cạnh mà không xóa bộ lọc ATM đang bật
     appState.clearDetail();
     assertEqual(appState.getState().selectedEdge, null);
     assertEqual(appState.getState().activeAtm, 'ATM01');
@@ -444,7 +444,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     appState.loadRawText('X Y 50 09:00:00 ATM99');
     assertEqual(appState.getState().activeAtm, '');
 
-    // setSort & setAccountSearch guards
+    // Kiểm tra bảo vệ tham số cho setSort và setAccountSearch
     appState.setSort('invalidField', 'invalidOrder');
     assertEqual(appState.getState().sortBy, 'totalVolume');
     assertEqual(appState.getState().sortOrder, 'desc');
@@ -453,7 +453,7 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     appState.setAccountSearch(123);
     assertEqual(appState.getState().accountSearch, '');
 
-    // clearData resets state
+    // clearData đặt lại toàn bộ trạng thái về rỗng
     appState.clearData();
     assertEqual(appState.getState().rawText, '');
     assertEqual(appState.getState().graph.getSummary().nodeCount, 0);

@@ -13,8 +13,8 @@ function getSignedClass(value) {
 }
 
 /**
- * Controller for Feature 1 (KPI strip, ATM filter, searchable/sortable account ranking table,
- * and Account / Merged-Edge Detail Inspector).
+ * Bộ điều khiển Chức năng 1 (dải KPI, bộ lọc ATM, bảng tài khoản có tìm kiếm/sắp xếp,
+ * và khu vực tra cứu chi tiết tài khoản / cạnh gộp).
  */
 export class StatsPanel {
   /**
@@ -24,7 +24,7 @@ export class StatsPanel {
   constructor(appState, callbacks = {}) {
     this.appState = appState;
     this.onFocusNode = callbacks.onFocusNode;
-    this.detailDirectionFilter = 'all'; // 'all' | 'out' | 'in'
+    this.detailDirectionFilter = 'all'; // 'all' (tất cả) | 'out' (tiền đi) | 'in' (tiền đến)
     this.lastSelectedAccount = null;
 
     this.kpiNodes = document.getElementById('kpi-nodes');

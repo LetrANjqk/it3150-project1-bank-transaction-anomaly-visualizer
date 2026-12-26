@@ -24,7 +24,7 @@ describe('stats.js — Account stats, sorting & ATM filtering', () => {
       getSortedAccounts(graph, { sortBy: 'accountId', order: 'desc' }).map((a) => a.accountId),
       ['C', 'B', 'A'],
     );
-    // B and C both sent 500 -> tie-breaker keeps B before C
+    // B và C cùng gửi 500 -> tiêu chí phụ giữ B đứng trước C
     assertDeepEqual(
       getSortedAccounts(graph, { sortBy: 'totalSent', order: 'desc' }).map((a) => a.accountId),
       ['B', 'C', 'A'],
@@ -47,7 +47,7 @@ describe('stats.js — Account stats, sorting & ATM filtering', () => {
       getSortedAccounts(graph, { sortBy: 'txCount', order: 'desc' }).map((a) => a.accountId),
       ['A', 'B', 'C'],
     );
-    // Invalid sortBy/order fall back to accountId asc
+    // sortBy/order không hợp lệ sẽ quay về mặc định accountId tăng dần
     assertDeepEqual(
       getSortedAccounts(graph, { sortBy: 'unknown', order: 'sideways' }).map((a) => a.accountId),
       ['A', 'B', 'C'],
@@ -110,11 +110,11 @@ describe('stats.js — Account stats, sorting & ATM filtering', () => {
     assertEqual(all.atm, null);
     assertEqual(all.transactionCount, parsed.transactions.length);
 
-    // Mutating returned transactions must not affect graph
+    // Sửa mảng transactions trả về không được làm thay đổi đồ thị gốc
     all.transactions.push({ fake: true });
     assertEqual(graph.transactions.length, parsed.transactions.length);
 
-    // Empty graph and null options
+    // Kiểm tra đồ thị rỗng và tùy chọn null
     const emptyGraph = new TransactionGraph();
     assertDeepEqual(getSortedAccounts(emptyGraph, null), []);
     assertDeepEqual(getAtmList(emptyGraph), []);

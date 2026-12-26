@@ -36,8 +36,8 @@ describe('max-flow.js — Edmonds-Karp & Min-Cut', () => {
   });
 
   test('uses reverse residual edge to cancel suboptimal augmenting path', () => {
-    // Shortest path 1 (len 3): S -> A -> B -> T (flow 1) saturates A -> B.
-    // Next path must cancel A -> B via reverse edge B -> A: S -> C -> B -> A -> D -> T (len 5).
+    // Đường ngắn nhất 1 (3 cạnh): S -> A -> B -> T (luồng 1) làm bão hòa A -> B.
+    // Đường kế tiếp phải hoàn trả luồng A -> B qua cạnh ngược B -> A: S -> C -> B -> A -> D -> T (5 cạnh).
     const cancelGraph = new TransactionGraph([
       { from: 'S', to: 'A', money: 1, atm: 'ATM01' },
       { from: 'A', to: 'B', money: 1, atm: 'ATM01' },
@@ -71,7 +71,7 @@ describe('max-flow.js — Edmonds-Karp & Min-Cut', () => {
       ['T00006->T00008', 'T00007->T00008'],
     );
 
-    // Verify capacity bounds and flow conservation at every intermediate node
+    // Kiểm tra ràng buộc sức chứa và bảo toàn luồng tại mọi đỉnh trung gian
     const inFlow = new Map();
     const outFlow = new Map();
     for (const edge of res.edgeFlows) {
@@ -86,7 +86,7 @@ describe('max-flow.js — Edmonds-Karp & Min-Cut', () => {
       assertTruthy(Math.abs(diff) < FLOAT_EPS, `flow conservation violated at ${acc}`);
     }
 
-    // Verify step sequence contains all expected step types
+    // Kiểm tra chuỗi bước chứa đầy đủ các loại bước mong đợi
     assertEqual(res.steps[0].type, 'init');
     assertTruthy(res.steps.some((s) => s.type === 'augment-path'));
     assertTruthy(res.steps.some((s) => s.type === 'flow-updated'));
@@ -106,7 +106,7 @@ describe('max-flow.js — Edmonds-Karp & Min-Cut', () => {
     assertTruthy(Math.abs(res.maxFlow - 0.3) < FLOAT_EPS);
     assertTruthy(Math.abs(res.minCut.totalCapacity - 0.3) < FLOAT_EPS);
 
-    // Verify step snapshots are independent from final edgeFlows
+    // Kiểm tra bản chụp edgeFlows ở các bước đầu độc lập với kết quả cuối cùng
     assertEqual(res.steps[0].edgeFlows[0].flow, 0);
     assertTruthy(res.edgeFlows.some((e) => e.flow > 0));
   });

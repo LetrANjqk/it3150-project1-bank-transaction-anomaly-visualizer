@@ -24,7 +24,7 @@ function requireModule() {
 }
 
 /**
- * Initialize the C++17 WebAssembly module once (works in both browser and Node.js).
+ * Khởi tạo module WebAssembly C++17 một lần duy nhất (chạy được trên cả trình duyệt lẫn Node.js).
  *
  * @returns {Promise<object>}
  */
@@ -51,8 +51,8 @@ export function isEngineReady() {
 }
 
 /**
- * Parse a strict HH:MM:SS timestamp into seconds (0..86399) via C++ Wasm.
- * Returns null if invalid.
+ * Chuyển đổi chuỗi thời gian HH:MM:SS hợp lệ sang số giây trong ngày (0..86399) qua C++ Wasm.
+ * Trả về null nếu không hợp lệ.
  *
  * @param {unknown} timeStr
  * @returns {number | null}
@@ -73,14 +73,14 @@ function serializeMoneyArg(rawMoney) {
     if (!Number.isFinite(rawMoney)) {
       return String(rawMoney);
     }
-    // Preserve -0 as "-0" so C++ emits the <= 0 warning accurately
+    // Giữ nguyên số âm -0 thành "-0" để C++ phát đúng cảnh báo <= 0
     return Object.is(rawMoney, -0) ? '-0' : String(rawMoney);
   }
   return '';
 }
 
 /**
- * Validate the five fields of a single transaction via C++ Wasm.
+ * Kiểm tra tính hợp lệ 5 trường của một giao dịch qua C++ Wasm.
  *
  * @param {object} fields
  * @param {number | null} [lineNumber=null]
@@ -121,7 +121,7 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
 }
 
 /**
- * Parse raw multi-line transaction text via C++ Wasm.
+ * Phân tích dữ liệu giao dịch nhiều dòng qua C++ Wasm.
  *
  * @param {unknown} rawText
  */
@@ -153,8 +153,8 @@ function hydrateSnapshot(target, snapshot) {
 }
 
 /**
- * JS handle wrapping a C++ `bank::ResidualGraph` allocated on the Wasm heap.
- * Call `dispose()` when done to release native memory immediately.
+ * Đối tượng JS bọc `bank::ResidualGraph` cấp phát trên vùng nhớ Wasm.
+ * Nhớ gọi `dispose()` khi dùng xong để giải phóng bộ nhớ native ngay lập tức.
  */
 export class ResidualGraph {
   /**
@@ -209,7 +209,7 @@ export class ResidualGraph {
       throw new RangeError(errMsg);
     }
 
-    // Re-sync mirror state so edge references reflect updated C++ flows
+    // Đồng bộ lại dữ liệu phản chiếu để các tham chiếu cạnh khớp với luồng mới từ C++
     const fwdEdges = JSON.parse(this._wasm.getEdgesJson(pos.from));
     const updatedFwd = fwdEdges[pos.index];
     edge.flow = updatedFwd.flow;
@@ -242,9 +242,9 @@ export class ResidualGraph {
 }
 
 /**
- * JS handle wrapping a C++ `bank::TransactionGraph` (inside `BankAnalyzer`).
- * All graph operations and algorithms execute in C++17 WebAssembly.
- * Call `dispose()` when replacing a graph to free Wasm heap memory.
+ * Đối tượng JS bọc `bank::TransactionGraph` (nằm trong `BankAnalyzer`).
+ * Toàn bộ thao tác đồ thị và thuật toán đều chạy trong C++17 WebAssembly.
+ * Nhớ gọi `dispose()` khi thay đồ thị mới để giải phóng vùng nhớ Wasm.
  */
 export class TransactionGraph {
   /**
@@ -291,7 +291,7 @@ export class TransactionGraph {
   }
 
   /**
-   * Parse raw text and build a `TransactionGraph` in a single C++ Wasm call.
+   * Phân tích văn bản thô và dựng `TransactionGraph` trong một lần gọi C++ Wasm duy nhất.
    *
    * @param {string} rawText
    * @returns {{ parseResult: object, graph: TransactionGraph }}
@@ -409,7 +409,7 @@ export class TransactionGraph {
 }
 
 /**
- * Feature 1: Sort accounts via C++ `std::sort` in WebAssembly (O(V log V)).
+ * Chức năng 1: Sắp xếp tài khoản bằng `std::sort` trong C++ Wasm (O(V log V)).
  */
 export function getSortedAccounts(graph, options = {}) {
   const sortBy = typeof options?.sortBy === 'string' ? options.sortBy : 'accountId';
@@ -418,7 +418,7 @@ export function getSortedAccounts(graph, options = {}) {
 }
 
 /**
- * Feature 1: Query detailed account stats & transaction list via C++ Wasm.
+ * Chức năng 1: Tra cứu thống kê chi tiết và danh sách giao dịch của tài khoản qua C++ Wasm.
  */
 export function getAccountDetail(graph, accountId) {
   if (typeof accountId !== 'string') {
@@ -428,7 +428,7 @@ export function getAccountDetail(graph, accountId) {
 }
 
 /**
- * Feature 1: Filter transactions by ATM code via C++ Wasm.
+ * Chức năng 1: Lọc danh sách giao dịch theo mã ATM qua C++ Wasm.
  */
 export function filterByAtm(graph, atmCode = '') {
   const code = typeof atmCode === 'string' ? atmCode : '';
@@ -436,14 +436,14 @@ export function filterByAtm(graph, atmCode = '') {
 }
 
 /**
- * Feature 1: Sorted ATM code list via C++ Wasm.
+ * Chức năng 1: Lấy danh sách mã ATM đã sắp xếp tăng dần qua C++ Wasm.
  */
 export function getAtmList(graph) {
   return JSON.parse(graph._requireAnalyzer().getAtmListJson());
 }
 
 /**
- * Feature 2: Simple directed cycles of exact length k (DFS backtracking) via C++ Wasm.
+ * Chức năng 2: Tìm chu trình đơn có hướng độ dài đúng k (DFS quay lui) qua C++ Wasm.
  */
 export function findSimpleCycles(graph, options = {}) {
   const startAccount = typeof options?.startAccount === 'string' ? options.startAccount : '';
@@ -467,7 +467,7 @@ export function findSimpleCycles(graph, options = {}) {
 }
 
 /**
- * Feature 3: Edmonds-Karp Max-Flow & Min-Cut via C++ Wasm.
+ * Chức năng 3: Tính luồng cực đại Edmonds-Karp & lát cắt Min-Cut qua C++ Wasm.
  */
 export function computeMaxFlow(graph, options = {}) {
   const source = typeof options?.source === 'string' ? options.source : '';

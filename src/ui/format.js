@@ -7,15 +7,15 @@ function normalizeMoneyValue(value) {
   if (!Number.isFinite(value)) {
     return 0;
   }
-  // Round magnitude symmetrically to remove IEEE 754 noise like 0.30000000000000004
+  // Làm tròn độ lớn đối xứng để khử sai số IEEE 754 như 0.30000000000000004
   const sign = value < 0 ? -1 : 1;
   const rounded = (sign * Math.round((Math.abs(value) + Number.EPSILON * Math.max(1, Math.abs(value))) * 100)) / 100;
   return Object.is(rounded, -0) || Math.abs(rounded) < 1e-9 ? 0 : rounded;
 }
 
 /**
- * Format a transaction amount using Vietnamese locale separators.
- * Integers omit trailing decimal zeros; fractions display up to 2 digits.
+ * Định dạng số tiền theo chuẩn phân cách tiếng Việt (vi-VN).
+ * Số nguyên lược bỏ phần thập phân dư; số lẻ hiển thị tối đa 2 chữ số thập phân.
  *
  * @param {number} amount
  * @returns {string}
@@ -25,7 +25,7 @@ export function formatMoney(amount) {
 }
 
 /**
- * Format a signed amount (e.g. net flow) with an explicit + or - sign.
+ * Định dạng số tiền có dấu (ví dụ dòng tiền ròng) kèm ký hiệu + hoặc -.
  *
  * @param {number} amount
  * @returns {string}
@@ -42,7 +42,7 @@ export function formatSignedMoney(amount) {
 }
 
 /**
- * Serialize a validated transaction back into the canonical 5-field line format.
+ * Xuất giao dịch đã kiểm tra hợp lệ về đúng định dạng chuẩn 5 trường trên một dòng.
  *
  * @param {{ from: string, to: string, money: number, timePoint: string, atm: string }} tx
  * @returns {string}

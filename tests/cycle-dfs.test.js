@@ -43,7 +43,7 @@ describe('cycle-dfs.js — Simple cycle DFS of length k', () => {
   });
 
   test('enforces non-decreasing time constraint across parallel edges and equal timestamps', () => {
-    // Parallel edge A -> B has early (08:00) and late (10:00) tx
+    // Cạnh song song A -> B có cả giao dịch muộn (10:00) và sớm (08:00)
     const parallelGraph = new TransactionGraph([
       { id: 1, from: 'A', to: 'B', money: 100, timePoint: '10:00:00', timeSeconds: 36000, atm: 'ATM01' },
       { id: 2, from: 'A', to: 'B', money: 200, timePoint: '08:00:00', timeSeconds: 28800, atm: 'ATM02' },
@@ -59,9 +59,9 @@ describe('cycle-dfs.js — Simple cycle DFS of length k', () => {
     assertEqual(incRes.ok, true);
     assertEqual(incRes.cycles.length, 1);
     assertEqual(incRes.cycles[0].edges[0].timePoint, '08:00:00');
-    assertEqual(incRes.cycles[0].edges[2].timePoint, '08:30:00'); // t2 === t3 allowed
+    assertEqual(incRes.cycles[0].edges[2].timePoint, '08:30:00'); // Cho phép bằng thời gian (t2 === t3)
 
-    // Decreasing time graph: allowed without constraint, pruned with constraint
+    // Đồ thị thời gian giảm dần: cho phép khi tắt ràng buộc, bị cắt tỉa khi bật ràng buộc
     const decGraph = new TransactionGraph([
       { id: 1, from: 'A', to: 'B', money: 100, timePoint: '09:00:00', timeSeconds: 32400, atm: 'ATM01' },
       { id: 2, from: 'B', to: 'C', money: 100, timePoint: '08:30:00', timeSeconds: 30600, atm: 'ATM01' },
@@ -75,7 +75,7 @@ describe('cycle-dfs.js — Simple cycle DFS of length k', () => {
   });
 
   test('supports stopOnFirst, maxCycles, maxSteps truncation, and immutable step paths', () => {
-    // Two distinct k = 3 cycles starting at A: A->B->D->A and A->C->D->A
+    // Hai chu trình k = 3 phân biệt xuất phát từ A: A->B->D->A và A->C->D->A
     const graph = new TransactionGraph([
       { id: 1, from: 'A', to: 'B', money: 100, timePoint: '08:00:00', timeSeconds: 28800, atm: 'ATM01' },
       { id: 2, from: 'A', to: 'C', money: 100, timePoint: '08:00:00', timeSeconds: 28800, atm: 'ATM01' },
@@ -90,7 +90,7 @@ describe('cycle-dfs.js — Simple cycle DFS of length k', () => {
     assertEqual(allRes.steps[0].type, 'init');
     assertEqual(allRes.steps[allRes.steps.length - 1].type, 'done');
 
-    // Mutating one step's path must not affect other steps
+    // Sửa đường đi ở một bước không được làm thay đổi đường đi ở các bước khác
     const pathRef0 = allRes.steps[0].path;
     const visitStep = allRes.steps.find((s) => s.type === 'visit');
     assertTruthy(visitStep);
