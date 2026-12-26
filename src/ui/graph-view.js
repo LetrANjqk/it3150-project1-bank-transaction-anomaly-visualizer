@@ -1,5 +1,35 @@
 import { buildCytoscapeElements } from './graph-adapter.js';
 
+const ALL_VISUAL_CLASSES = [
+  'dimmed',
+  'node-selected',
+  'node-neighbor',
+  'node-atm-match',
+  'edge-outgoing',
+  'edge-incoming',
+  'edge-atm-match',
+  'edge-selected',
+  // Chức năng 2 — DFS chu trình đơn
+  'algo-path',
+  'algo-start',
+  'algo-current',
+  'algo-cycle',
+  'algo-active',
+  'algo-pruned',
+  'algo-backtrack',
+  // Chức năng 3 — Edmonds-Karp & Min-Cut
+  'flow-unreachable',
+  'flow-reachable',
+  'flow-path-node',
+  'flow-source',
+  'flow-sink',
+  'flow-partial',
+  'flow-saturated',
+  'flow-augment-fwd',
+  'flow-augment-rev',
+  'flow-mincut',
+].join(' ');
+
 const LAYOUT_OPTIONS = {
   cose: {
     name: 'cose',
@@ -159,11 +189,216 @@ function createCytoscapeStyles() {
         'z-index': 30,
       },
     },
+    // --- Hiệu ứng Chức năng 2: DFS chu trình đơn độ dài k ---
+    {
+      selector: 'node.algo-path',
+      style: {
+        'background-color': '#0f2744',
+        'border-color': '#38bdf8',
+        'border-width': 3,
+        'z-index': 18,
+      },
+    },
+    {
+      selector: 'node.algo-start',
+      style: {
+        'background-color': '#0c4a6e',
+        'border-color': '#38bdf8',
+        'border-width': 4,
+        'z-index': 26,
+      },
+    },
+    {
+      selector: 'node.algo-current',
+      style: {
+        'background-color': '#422006',
+        'border-color': '#facc15',
+        'border-width': 4,
+        'z-index': 32,
+      },
+    },
+    {
+      selector: 'node.algo-cycle',
+      style: {
+        'background-color': '#052e16',
+        'border-color': '#22c55e',
+        'border-width': 4,
+        'z-index': 34,
+      },
+    },
+    {
+      selector: 'edge.algo-path',
+      style: {
+        'line-color': '#38bdf8',
+        'target-arrow-color': '#7dd3fc',
+        'text-border-color': '#38bdf8',
+        color: '#e0f2fe',
+        width: 4,
+        'z-index': 22,
+      },
+    },
+    {
+      selector: 'edge.algo-pruned',
+      style: {
+        'line-color': '#f59e0b',
+        'target-arrow-color': '#fbbf24',
+        'text-border-color': '#f59e0b',
+        color: '#fef3c7',
+        'line-style': 'dashed',
+        width: 3.5,
+        'z-index': 24,
+      },
+    },
+    {
+      selector: 'edge.algo-backtrack',
+      style: {
+        'line-color': '#94a3b8',
+        'target-arrow-color': '#cbd5e1',
+        'text-border-color': '#64748b',
+        color: '#f1f5f9',
+        'line-style': 'dotted',
+        width: 3.5,
+        'z-index': 23,
+      },
+    },
+    {
+      selector: 'edge.algo-active',
+      style: {
+        'line-color': '#facc15',
+        'target-arrow-color': '#fde047',
+        'text-border-color': '#facc15',
+        color: '#fef9c3',
+        width: 4.5,
+        'z-index': 30,
+      },
+    },
+    {
+      selector: 'edge.algo-cycle',
+      style: {
+        'line-color': '#22c55e',
+        'target-arrow-color': '#4ade80',
+        'text-border-color': '#22c55e',
+        color: '#dcfce7',
+        'line-style': 'solid',
+        width: 5,
+        'z-index': 36,
+      },
+    },
+    // --- Hiệu ứng Chức năng 3: Edmonds-Karp & Min-Cut ---
+    {
+      selector: 'node.flow-unreachable',
+      style: {
+        'background-color': '#1e1b2e',
+        'border-color': '#94a3b8',
+        'border-style': 'dashed',
+        'border-width': 2.5,
+        opacity: 0.78,
+        'z-index': 12,
+      },
+    },
+    {
+      selector: 'node.flow-reachable',
+      style: {
+        'background-color': '#0f2744',
+        'border-color': '#38bdf8',
+        'border-style': 'solid',
+        'border-width': 3,
+        'z-index': 18,
+      },
+    },
+    {
+      selector: 'node.flow-path-node',
+      style: {
+        'background-color': '#422006',
+        'border-color': '#facc15',
+        'border-width': 3.5,
+        'z-index': 28,
+      },
+    },
+    {
+      selector: 'node.flow-source',
+      style: {
+        'background-color': '#0c4a6e',
+        'border-color': '#38bdf8',
+        'border-style': 'solid',
+        'border-width': 4,
+        'z-index': 35,
+      },
+    },
+    {
+      selector: 'node.flow-sink',
+      style: {
+        'background-color': '#052e16',
+        'border-color': '#22c55e',
+        'border-style': 'solid',
+        'border-width': 4,
+        'z-index': 35,
+      },
+    },
+    {
+      selector: 'edge.flow-partial',
+      style: {
+        'line-color': '#38bdf8',
+        'target-arrow-color': '#7dd3fc',
+        'text-border-color': '#38bdf8',
+        color: '#e0f2fe',
+        width: 3.5,
+        'z-index': 16,
+      },
+    },
+    {
+      selector: 'edge.flow-saturated',
+      style: {
+        'line-color': '#22c55e',
+        'target-arrow-color': '#4ade80',
+        'text-border-color': '#22c55e',
+        color: '#dcfce7',
+        width: 4,
+        'z-index': 19,
+      },
+    },
+    {
+      selector: 'edge.flow-augment-fwd',
+      style: {
+        'line-color': '#facc15',
+        'target-arrow-color': '#fde047',
+        'text-border-color': '#facc15',
+        color: '#fef9c3',
+        'line-style': 'solid',
+        width: 5,
+        'z-index': 30,
+      },
+    },
+    {
+      selector: 'edge.flow-augment-rev',
+      style: {
+        'line-color': '#e879f9',
+        'target-arrow-color': '#f0abfc',
+        'text-border-color': '#e879f9',
+        color: '#fae8ff',
+        'line-style': 'dashed',
+        width: 5,
+        'z-index': 31,
+      },
+    },
+    // Đặt cuối cùng để Min-Cut luôn nổi bật trên cạnh bão hòa
+    {
+      selector: 'edge.flow-mincut',
+      style: {
+        'line-color': '#ef4444',
+        'target-arrow-color': '#f87171',
+        'text-border-color': '#ef4444',
+        color: '#fee2e2',
+        'line-style': 'dashed',
+        width: 5.5,
+        'z-index': 40,
+      },
+    },
   ];
 }
 
 /**
- * Controller encapsulating Cytoscape.js rendering, layout, zoom/pan, and highlighting.
+ * Lớp điều khiển hiển thị, bố cục, zoom/pan và tô sáng trên Cytoscape.js.
  */
 export class GraphView {
   /**
@@ -291,7 +526,7 @@ export class GraphView {
     const baseOpts = LAYOUT_OPTIONS[layoutName] ?? LAYOUT_OPTIONS.cose;
     const opts = { ...baseOpts };
 
-    // Use circle automatically for tiny graphs so breadthfirst doesn't stack awkwardly
+    // Tự chuyển sang lưới cho đồ thị rất nhỏ để breadthfirst không xếp chồng khó nhìn
     if (layoutName === 'breadthfirst' && this.cy.nodes().length <= 2) {
       opts.name = 'grid';
     }
@@ -302,24 +537,23 @@ export class GraphView {
     this.cy.fit(undefined, 44);
   }
 
+  #restoreDefaultEdgeLabels() {
+    this.cy.edges().forEach((edge) => {
+      const defaultLabel = edge.data('defaultLabel');
+      if (defaultLabel !== undefined && edge.data('label') !== defaultLabel) {
+        edge.data('label', defaultLabel);
+      }
+    });
+  }
+
   applyHighlight(highlight) {
     if (!this.available || !this.cy) {
       return;
     }
 
-    const allClasses = [
-      'dimmed',
-      'node-selected',
-      'node-neighbor',
-      'node-atm-match',
-      'edge-outgoing',
-      'edge-incoming',
-      'edge-atm-match',
-      'edge-selected',
-    ];
-
     this.cy.batch(() => {
-      this.cy.elements().removeClass(allClasses.join(' '));
+      this.cy.elements().removeClass(ALL_VISUAL_CLASSES);
+      this.#restoreDefaultEdgeLabels();
       if (!highlight || !highlight.active) {
         return;
       }
@@ -362,6 +596,124 @@ export class GraphView {
           edge.addClass('dimmed');
         }
       });
+    });
+  }
+
+  /**
+   * Áp dụng trạng thái tô sáng từng bước và nhãn động cho Chức năng 2 (DFS) hoặc Chức năng 3 (Max-Flow).
+   *
+   * @param {object | null} visual
+   */
+  applyAlgorithmVisual(visual) {
+    if (!this.available || !this.cy) {
+      return;
+    }
+
+    this.cy.batch(() => {
+      this.cy.elements().removeClass(ALL_VISUAL_CLASSES);
+
+      if (!visual || !visual.active) {
+        this.#restoreDefaultEdgeLabels();
+        return;
+      }
+
+      if (visual.edgeLabels instanceof Map && visual.edgeLabels.size > 0) {
+        this.cy.edges().forEach((edge) => {
+          const customLabel = visual.edgeLabels.get(edge.id());
+          if (customLabel !== undefined) {
+            edge.data('label', customLabel);
+          } else {
+            const defaultLabel = edge.data('defaultLabel');
+            if (defaultLabel !== undefined) {
+              edge.data('label', defaultLabel);
+            }
+          }
+        });
+      } else {
+        this.#restoreDefaultEdgeLabels();
+      }
+
+      if (visual.mode === 'cycles') {
+        this.cy.nodes().forEach((node) => {
+          const id = node.id();
+          if (visual.cycleNodes?.has(id)) {
+            node.addClass('algo-cycle');
+          } else if (id === visual.currentNode) {
+            node.addClass('algo-current');
+          } else if (id === visual.startNode) {
+            node.addClass('algo-start');
+          } else if (visual.pathNodes?.has(id)) {
+            node.addClass('algo-path');
+          } else {
+            node.addClass('dimmed');
+          }
+        });
+
+        this.cy.edges().forEach((edge) => {
+          const id = edge.id();
+          if (visual.cycleEdges?.has(id)) {
+            edge.addClass('algo-cycle');
+          } else if (id === visual.prunedEdgeId) {
+            edge.addClass('algo-pruned');
+          } else if (id === visual.backtrackEdgeId) {
+            edge.addClass('algo-backtrack');
+          } else if (id === visual.activeEdgeId) {
+            edge.addClass('algo-active');
+          } else if (visual.pathEdges?.has(id)) {
+            edge.addClass('algo-path');
+          } else {
+            edge.addClass('dimmed');
+          }
+        });
+        return;
+      }
+
+      if (visual.mode === 'maxflow') {
+        const hasPathHighlight =
+          (visual.forwardPathEdges?.size ?? 0) > 0 || (visual.reversePathEdges?.size ?? 0) > 0;
+        const hasMinCut = (visual.minCutEdges?.size ?? 0) > 0;
+
+        this.cy.nodes().forEach((node) => {
+          const id = node.id();
+          if (id === visual.sourceNode) {
+            node.addClass('flow-source');
+          } else if (id === visual.sinkNode) {
+            node.addClass('flow-sink');
+          } else if (visual.pathNodes?.has(id)) {
+            node.addClass('flow-path-node');
+          } else if (visual.reachableNodes?.has(id)) {
+            node.addClass('flow-reachable');
+          } else if (visual.unreachableNodes?.has(id)) {
+            node.addClass('flow-unreachable');
+          }
+        });
+
+        this.cy.edges().forEach((edge) => {
+          const id = edge.id();
+          let highlighted = false;
+
+          if (visual.minCutEdges?.has(id)) {
+            edge.addClass('flow-mincut');
+            highlighted = true;
+          } else if (visual.reversePathEdges?.has(id)) {
+            edge.addClass('flow-augment-rev');
+            highlighted = true;
+          } else if (visual.forwardPathEdges?.has(id)) {
+            edge.addClass('flow-augment-fwd');
+            highlighted = true;
+          } else if (visual.saturatedEdges?.has(id)) {
+            edge.addClass('flow-saturated');
+            highlighted = true;
+          } else if (visual.partialFlowEdges?.has(id)) {
+            edge.addClass('flow-partial');
+            highlighted = true;
+          }
+
+          if (!highlighted && (hasPathHighlight || hasMinCut)) {
+            edge.addClass('dimmed');
+          }
+        });
+      }
     });
   }
 

@@ -6,6 +6,7 @@ import './stats.test.js';
 import './cycle-dfs.test.js';
 import './max-flow.test.js';
 import './ui-helpers.test.js';
+import './playback.test.js';
 
 await initEngine();
 const summary = await runTests();

@@ -1,5 +1,5 @@
 :root {
-  /* Color Palette — OLED Dark Analytics (UI/UX Pro Max) */
+  /* Bảng màu — Giao diện phân tích nền tối OLED Dark (UI/UX Pro Max) */
   --color-background: #020617;
   --color-primary: #0f172a;
   --color-secondary: #1e293b;
@@ -32,9 +32,14 @@
   --color-atm: #a855f7;
   --color-atm-soft: rgba(168, 85, 247, 0.16);
 
+  --color-algo-active: #facc15;
+  --color-algo-active-soft: rgba(250, 204, 21, 0.16);
+  --color-algo-reverse: #e879f9;
+  --color-algo-reverse-soft: rgba(232, 121, 249, 0.16);
+
   --color-ring: #38bdf8;
 
-  /* Typography */
+  /* Bộ chữ */
   --font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -45,7 +50,7 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
 
-  /* Spacing Scale (Dense Dashboard = 8/10) */
+  /* Thang khoảng cách (Dashboard mật độ cao = 8/10) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -54,28 +59,28 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  /* Radii */
+  /* Bo góc */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-full: 9999px;
 
-  /* Shadows */
+  /* Đổ bóng */
   --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.5);
   --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.55);
 
-  /* Layout dimensions */
+  /* Kích thước bố cục */
   --header-height: 60px;
   --sidebar-width: 340px;
   --panel-width: 410px;
 
-  /* Z-index layers */
+  /* Thứ tự lớp Z-index */
   --z-base: 0;
   --z-toolbar: 10;
   --z-sticky: 20;
   --z-skip: 100;
 
-  /* Transitions */
+  /* Chuyển động */
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 150ms;
   --duration-normal: 220ms;

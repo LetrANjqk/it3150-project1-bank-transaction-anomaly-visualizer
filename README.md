@@ -5,7 +5,7 @@
 ![Core](https://img.shields.io/badge/Core-C%2B%2B17%20%E2%86%92%20WebAssembly-00599C)
 ![Stack](https://img.shields.io/badge/UI-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
 ![Graph](https://img.shields.io/badge/Visualization-Cytoscape.js-0f766e)
-![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2053%20Wasm%20passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2068%20Wasm%20passing-16a34a)
 
 ---
 
@@ -36,10 +36,10 @@ Toàn bộ cấu trúc dữ liệu và thuật toán được viết bằng **C+
 | **Bộ phân tích & kiểm tra đầu vào** | Đọc dữ liệu theo dòng, quy đổi `HH:MM:SS` sang giây (`0..86399`), kiểm tra cú pháp chặt và phân tách lỗi / cảnh báo | `cpp/parser.{hpp,cpp}` | Hoàn thành |
 | **Cấu trúc dữ liệu đồ thị** | Danh sách kề `std::unordered_map` (`O(V + E)`), gộp cạnh song song giữ giao dịch chi tiết, `ResidualGraph` cặp cạnh đối xứng qua chỉ số `rev` | `cpp/graph.{hpp,cpp}` | Hoàn thành |
 | **Chức năng 1 — Thống kê & Lọc ATM** | Thống kê tổng tiền đi/đến (`O(1)`), sắp xếp đa tiêu chí (`std::sort`, `O(V log V)`), tìm kiếm, lọc theo mã ATM, tra cứu chi tiết tài khoản & cạnh gộp | `cpp/stats.{hpp,cpp}`, `src/ui/stats-panel.js` | Hoàn thành |
-| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, ghi trước `steps[]` | `cpp/cycle_dfs.{hpp,cpp}` | Hoàn thành lõi (UI Tuần 5) |
-| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), ghi trước `steps[]` | `cpp/max_flow.{hpp,cpp}` | Hoàn thành lõi (UI Tuần 5) |
+| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, mô phỏng từng bước Play/Pause/Prev/Next/Speed từ `steps[]` | `cpp/cycle_dfs.{hpp,cpp}`, `src/ui/cycle-panel.js` | Hoàn thành |
+| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), mô phỏng từng bước & tô sáng cạnh ngược hoàn trả luồng từ `steps[]` | `cpp/max_flow.{hpp,cpp}`, `src/ui/maxflow-panel.js` | Hoàn thành |
 | **Cầu nối WebAssembly (Embind)** | Biên dịch C++17 → `algo.{js,wasm}` chạy trên cả trình duyệt lẫn Node.js, bọc API đồng bộ và giải phóng bộ nhớ qua `dispose()` | `cpp/wasm_bridge.cpp`, `src/wasm/engine.js` | Hoàn thành |
-| **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 4 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu) & chẩn đoán lỗi theo dòng | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành (mô phỏng Tuần 5) |
+| **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 4 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu), chẩn đoán lỗi theo dòng & trình phát mô phỏng dùng chung | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành |
 
 ---
 
@@ -107,10 +107,14 @@ Quy tắc kiểm tra hợp lệ:
 │   │   ├── algo.wasm          # Bytecode WebAssembly biên dịch từ cpp/
 │   │   └── engine.js          # Wrapper JS quản lý initEngine() & dispose()
 │   └── ui/
+│       ├── cycle-panel.js     # Giao diện Chức năng 2 (DFS chu trình đơn độ dài k)
 │       ├── format.js          # Định dạng tiền tệ vi-VN & xuất dòng chuẩn
-│       ├── graph-adapter.js   # Chuyển đồ thị -> Cytoscape elements & highlight
-│       ├── graph-view.js      # Wrapper Cytoscape.js (layout, zoom, highlight, fallback)
+│       ├── graph-adapter.js   # Chuyển đồ thị & bước thuật toán -> Cytoscape visual
+│       ├── graph-view.js      # Wrapper Cytoscape.js (layout, zoom, highlight, animation)
 │       ├── input-panel.js     # 3 nguồn nhập liệu & chẩn đoán lỗi/cảnh báo theo dòng
+│       ├── maxflow-panel.js   # Giao diện Chức năng 3 (Edmonds-Karp & Min-Cut)
+│       ├── playback.js        # PlaybackController thuần JS (Play/Pause/Seek/Speed)
+│       ├── playback-bar.js    # Thanh điều khiển & nhật ký bước dùng chung
 │       ├── state.js           # AppState (rawText là single source of truth)
 │       └── stats-panel.js     # KPI strip, lọc ATM, bảng tài khoản & Detail Inspector
 └── tests/
@@ -119,6 +123,7 @@ Quy tắc kiểm tra hợp lệ:
     ├── index.html             # Chạy unit tests trực tiếp trên trình duyệt
     ├── max-flow.test.js
     ├── parser.test.js
+    ├── playback.test.js       # Unit tests PlaybackController & step visualizers (Tuần 5)
     ├── run-all.js             # Entrypoint chạy test bằng Node.js CLI
     ├── runner.js              # Test runner tối giản (zero dependency)
     ├── stats.test.js
@@ -185,7 +190,7 @@ npm test
 node tests/run-all.js
 ```
 
-Kết quả hiện tại: **53/53 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
+Kết quả hiện tại: **68/68 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
 
 ---
 
@@ -193,7 +198,7 @@ Kết quả hiện tại: **53/53 passed, 0 failed** (chạy trực tiếp trên
 
 - [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`cpp/stats.cpp`, `cpp/cycle_dfs.cpp`, `cpp/max_flow.cpp`) và bộ unit tests.
 - [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12`, chuyển toàn bộ lõi sang **C++17 + WebAssembly** (39/39 test C++ & 53/53 test Wasm PASS).
-- [ ] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3.
+- [x] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3 (39/39 test C++ & 68/68 test Wasm PASS).
 - [ ] **Tuần 6:** Kiểm thử tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & chuẩn bị bảo vệ.
 
 ---

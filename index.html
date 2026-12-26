@@ -65,7 +65,6 @@
             <path d="M21 3v5h-5"></path>
           </svg>
           Chu trình DFS
-          <span class="pill-soon">Tuần 5</span>
         </button>
         <button
           type="button"
@@ -82,7 +81,6 @@
             <circle cx="4" cy="12" r="2"></circle>
           </svg>
           Max-Flow &amp; Min-Cut
-          <span class="pill-soon">Tuần 5</span>
         </button>
       </nav>
 
@@ -120,7 +118,7 @@
   </section>
 
   <main id="main-workspace" class="workspace">
-    <!-- Left Sidebar: 3 Input Methods + Line Validation Diagnostics -->
+    <!-- Cột trái: 3 phương thức nhập liệu + chẩn đoán lỗi theo dòng -->
     <aside class="panel input-panel" aria-label="Nhập liệu và kiểm tra dữ liệu">
       <div class="panel-header">
         <h2 class="panel-title">
@@ -171,12 +169,12 @@
           </button>
         </div>
 
-        <!-- Tab 1: Built-in Samples -->
+        <!-- Tab 1: Bộ dữ liệu mẫu dựng sẵn -->
         <div id="input-panel-samples" role="tabpanel" aria-labelledby="input-tab-samples">
           <div id="sample-list" class="sample-list"></div>
         </div>
 
-        <!-- Tab 2: Paste Raw Text -->
+        <!-- Tab 2: Dán dữ liệu văn bản thô -->
         <div id="input-panel-paste" role="tabpanel" aria-labelledby="input-tab-paste" class="hidden">
           <div class="field">
             <label class="field-label" for="raw-text-input">
@@ -203,7 +201,7 @@
           </div>
         </div>
 
-        <!-- Tab 3: Single Transaction Form -->
+        <!-- Tab 3: Biểu mẫu thêm từng giao dịch -->
         <div id="input-panel-form" role="tabpanel" aria-labelledby="input-tab-form" class="hidden">
           <form id="tx-form" novalidate>
             <div id="form-error-summary" class="alert-box is-error hidden" role="alert" tabindex="-1" style="margin-bottom: 10px;"></div>
@@ -294,7 +292,7 @@
           <datalist id="atm-datalist"></datalist>
         </div>
 
-        <!-- Diagnostics: Errors & Warnings -->
+        <!-- Khu vực chẩn đoán: lỗi & cảnh báo theo dòng -->
         <section class="diagnostics" aria-label="Kết quả kiểm tra dữ liệu theo dòng">
           <div class="diagnostics-head">
             <h3 class="diagnostics-title">Chẩn đoán đầu vào</h3>
@@ -305,7 +303,7 @@
       </div>
     </aside>
 
-    <!-- Center Stage: Cytoscape Graph Canvas -->
+    <!-- Cột giữa: Vùng vẽ đồ thị Cytoscape.js -->
     <section class="panel graph-panel" aria-label="Đồ thị mạng giao dịch ngân hàng">
       <div class="graph-toolbar">
         <div class="toolbar-group" role="group" aria-label="Thuật toán dàn trang đồ thị">
@@ -343,18 +341,12 @@
       </div>
 
       <div class="graph-legend">
-        <div class="legend-items">
-          <span class="legend-item"><span class="legend-swatch node-default" aria-hidden="true"></span>Tài khoản (cỡ theo tổng lượng)</span>
-          <span class="legend-item"><span class="legend-swatch node-selected" aria-hidden="true"></span>Đang chọn</span>
-          <span class="legend-item"><span class="legend-line outgoing" aria-hidden="true"></span>Tiền đi</span>
-          <span class="legend-item"><span class="legend-line incoming" aria-hidden="true"></span>Tiền đến</span>
-          <span class="legend-item"><span class="legend-line atm" aria-hidden="true"></span>Khớp ATM lọc</span>
-        </div>
+        <div id="graph-legend-items" class="legend-items"></div>
         <div id="live-status" class="status-bar" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- Right Panel: Feature 1 (Stats / ATM Filter / Inspector) & Week 5 Previews -->
+    <!-- Cột phải: Chức năng 1 (Thống kê / Lọc ATM / Chi tiết) và Mô phỏng Chức năng 2 & 3 -->
     <aside class="panel analysis-panel" aria-label="Phân tích và tra cứu chi tiết">
       <div class="panel-header">
         <h2 class="panel-title" id="right-panel-title">
@@ -369,9 +361,9 @@
       </div>
 
       <div class="panel-body">
-        <!-- Feature 1 Panel -->
+        <!-- Bảng điều khiển Chức năng 1 -->
         <div id="feature-panel-stats" role="tabpanel" aria-labelledby="tab-btn-stats" style="display: flex; flex-direction: column; gap: 14px;">
-          <!-- ATM Filter -->
+          <!-- Bộ lọc theo mã ATM -->
           <section class="section-block" aria-label="Lọc theo mã ATM">
             <div class="section-head">
               <h3 class="section-title">Lọc theo cây ATM</h3>
@@ -383,7 +375,7 @@
             <div id="atm-summary" class="atm-summary hidden"></div>
           </section>
 
-          <!-- Account Ranking & Search Table -->
+          <!-- Bảng xếp hạng và tìm kiếm tài khoản -->
           <section class="section-block" aria-label="Bảng xếp hạng và tìm kiếm tài khoản">
             <div class="section-head">
               <h3 class="section-title">Danh sách tài khoản</h3>
@@ -442,7 +434,7 @@
             </div>
           </section>
 
-          <!-- Account / Merged Edge Detail Inspector -->
+          <!-- Khu vực tra cứu chi tiết tài khoản / cạnh gộp -->
           <section class="section-block" aria-label="Chi tiết tài khoản hoặc cạnh gộp">
             <div class="section-head">
               <h3 class="section-title">Tra cứu chi tiết</h3>
@@ -452,40 +444,115 @@
           </section>
         </div>
 
-        <!-- Feature 2 Preview (Week 5) -->
-        <div id="feature-panel-cycles" role="tabpanel" aria-labelledby="tab-btn-cycles" class="hidden">
-          <div class="preview-card">
-            <span class="badge badge-info" style="align-self: flex-start;">Lõi thuật toán đã hoàn tất · UI mô phỏng Tuần 5</span>
-            <h3>Chức năng 2 — Phát hiện chu trình đơn độ dài k (DFS)</h3>
-            <p>
-              Module C++17 <span class="mono">cpp/cycle_dfs.cpp</span> (biên dịch sang WebAssembly) đã cài đặt đầy đủ và vượt qua kiểm thử tự động.
-              Ở <strong>Tuần 5</strong>, giao diện sẽ kết nối trình phát mô phỏng từng bước từ mảng <span class="mono">steps[]</span>.
-            </p>
-            <ul class="preview-specs">
-              <li>Chọn tài khoản xuất phát và độ dài chu trình <span class="mono">k ≥ 2</span>.</li>
-              <li>Tùy chọn ràng buộc thời gian không giảm (<span class="mono">t₁ ≤ t₂ ≤ … ≤ tₖ</span>).</li>
-              <li>Hỗ trợ dừng sớm ngay khi tìm thấy chu trình đầu tiên hoặc giới hạn số kết quả.</li>
-              <li>Thanh điều khiển <strong>Play / Pause / Prev / Next / Speed</strong> và nhật ký giải thích từng bước quay lui DFS.</li>
-            </ul>
-          </div>
+        <!-- Chức năng 2: Phát hiện chu trình đơn độ dài k (DFS) -->
+        <div id="feature-panel-cycles" role="tabpanel" aria-labelledby="tab-btn-cycles" class="algo-panel hidden">
+          <form id="cycle-form" class="algo-form" novalidate>
+            <div class="field-grid">
+              <div class="field">
+                <label class="field-label" for="cycle-start-select">Tài khoản xuất phát</label>
+                <select id="cycle-start-select" class="select mono"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="cycle-k-input">Độ dài chu trình (k ≥ 2)</label>
+                <input
+                  id="cycle-k-input"
+                  type="number"
+                  min="2"
+                  max="15"
+                  step="1"
+                  value="3"
+                  class="input mono"
+                />
+              </div>
+            </div>
+
+            <div class="algo-options">
+              <label class="checkbox-row" for="cycle-inc-time">
+                <input id="cycle-inc-time" type="checkbox" checked />
+                <span>Thời gian không giảm (<span class="mono">t₁ ≤ t₂ ≤ … ≤ tₖ</span>)</span>
+              </label>
+
+              <div class="algo-option-split">
+                <label class="checkbox-row" for="cycle-stop-first">
+                  <input id="cycle-stop-first" type="checkbox" />
+                  <span>Dừng khi thấy đầu tiên</span>
+                </label>
+                <div class="max-cycles-wrap">
+                  <label class="field-hint" for="cycle-max-cycles">Tối đa</label>
+                  <input
+                    id="cycle-max-cycles"
+                    type="number"
+                    min="1"
+                    max="500"
+                    step="1"
+                    value="50"
+                    class="input mono max-cycles-input"
+                    aria-label="Giới hạn số chu trình tối đa"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div id="cycle-error" class="alert-box is-error hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              Chạy DFS chu trình
+            </button>
+          </form>
+
+          <div id="cycle-summary" class="algo-summary-row hidden"></div>
+          <div id="cycle-results" class="result-list hidden"></div>
+          <div id="cycle-playback-container"></div>
         </div>
 
-        <!-- Feature 3 Preview (Week 5) -->
-        <div id="feature-panel-maxflow" role="tabpanel" aria-labelledby="tab-btn-maxflow" class="hidden">
-          <div class="preview-card">
-            <span class="badge badge-info" style="align-self: flex-start;">Lõi thuật toán đã hoàn tất · UI mô phỏng Tuần 5</span>
-            <h3>Chức năng 3 — Lưu lượng cực đại (Edmonds-Karp) &amp; Min-Cut</h3>
-            <p>
-              Module C++17 <span class="mono">cpp/max_flow.cpp</span> và <span class="mono">ResidualGraph</span> (biên dịch sang WebAssembly) đã hoàn tất kèm kiểm thử định lý Max-Flow Min-Cut.
-              Ở <strong>Tuần 5</strong>, giao diện sẽ trực quan hóa từng vòng BFS tăng luồng và lát cắt nhỏ nhất.
-            </p>
-            <ul class="preview-specs">
-              <li>Chọn nguồn <span class="mono">S</span> và đích <span class="mono">T</span> (<span class="mono">S ≠ T</span>).</li>
-              <li>Tô sáng đường tăng luồng ngắn nhất (BFS), hiển thị giá trị bottleneck và nhãn <span class="mono">flow / capacity</span>.</li>
-              <li>Tô nổi bật các cạnh nút cổ chai thuộc <strong>Min-Cut</strong> (<span class="mono">u ∈ R, v ∉ R</span>).</li>
-              <li>Điều khiển mô phỏng <strong>Play / Pause / Prev / Next / Speed</strong> từ <span class="mono">steps[]</span> tự chứa.</li>
-            </ul>
-          </div>
+        <!-- Chức năng 3: Lưu lượng cực đại (Edmonds-Karp) & Min-Cut -->
+        <div id="feature-panel-maxflow" role="tabpanel" aria-labelledby="tab-btn-maxflow" class="algo-panel hidden">
+          <form id="maxflow-form" class="algo-form" novalidate>
+            <div class="endpoint-row">
+              <div class="field">
+                <label class="field-label" for="maxflow-source-select">Nguồn (S)</label>
+                <select id="maxflow-source-select" class="select mono"></select>
+              </div>
+              <button
+                type="button"
+                id="maxflow-swap-btn"
+                class="btn btn-sm btn-icon swap-btn"
+                aria-label="Đảo chiều tài khoản nguồn và đích"
+                title="Đảo S ↔ T"
+              >
+                <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m16 3 4 4-4 4"></path>
+                  <path d="M20 7H4"></path>
+                  <path d="m8 21-4-4 4-4"></path>
+                  <path d="M4 17h16"></path>
+                </svg>
+              </button>
+              <div class="field">
+                <label class="field-label" for="maxflow-sink-select">Đích (T)</label>
+                <select id="maxflow-sink-select" class="select mono"></select>
+              </div>
+            </div>
+
+            <div id="maxflow-error" class="alert-box is-error hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16"></path>
+                <path d="m14 6 6 6-6 6"></path>
+                <circle cx="4" cy="12" r="2"></circle>
+              </svg>
+              Tính Max-Flow &amp; Min-Cut
+            </button>
+          </form>
+
+          <div id="maxflow-metrics" class="detail-metrics hidden"></div>
+          <div id="maxflow-paths" class="section-block hidden"></div>
+          <div id="maxflow-mincut" class="mincut-box hidden"></div>
+          <div id="maxflow-playback-container"></div>
         </div>
       </div>
     </aside>
