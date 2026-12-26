@@ -1,4 +1,4 @@
-const VALID_SORT_FIELDS = new Set([
+export const VALID_SORT_FIELDS = new Set([
   'accountId',
   'totalSent',
   'totalReceived',

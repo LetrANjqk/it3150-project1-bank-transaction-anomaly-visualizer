@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Transaction Anomaly Visualizer — Project I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Chuyển tới nội dung chính</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5" cy="12" r="2.5"></circle>
+          <circle cx="19" cy="6" r="2.5"></circle>
+          <circle cx="19" cy="18" r="2.5"></circle>
+          <path d="M7.3 10.9 16.7 7.1"></path>
+          <path d="M7.3 13.1 16.7 16.9"></path>
+          <path d="M19 8.5v7"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Bank Transaction Anomaly Visualizer</h1>
+        <p class="brand-subtitle">IT3150 Project I · Phân tích &amp; Phát hiện giao dịch bất thường</p>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <nav class="feature-tabs" role="tablist" aria-label="Chế độ phân tích">
+        <button
+          type="button"
+          class="feature-tab"
+          role="tab"
+          id="tab-btn-stats"
+          data-feature-tab="stats"
+          aria-selected="true"
+          aria-controls="feature-panel-stats"
+        >
+          <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="m19 9-5 5-4-4-3 3"></path>
+          </svg>
+          Thống kê &amp; Tra cứu
+        </button>
+        <button
+          type="button"
+          class="feature-tab"
+          role="tab"
+          id="tab-btn-cycles"
+          data-feature-tab="cycles"
+          aria-selected="false"
+          aria-controls="feature-panel-cycles"
+        >
+          <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          Chu trình DFS
+          <span class="pill-soon">Tuần 5</span>
+        </button>
+        <button
+          type="button"
+          class="feature-tab"
+          role="tab"
+          id="tab-btn-maxflow"
+          data-feature-tab="maxflow"
+          aria-selected="false"
+          aria-controls="feature-panel-maxflow"
+        >
+          <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16"></path>
+            <path d="m14 6 6 6-6 6"></path>
+            <circle cx="4" cy="12" r="2"></circle>
+          </svg>
+          Max-Flow &amp; Min-Cut
+          <span class="pill-soon">Tuần 5</span>
+        </button>
+      </nav>
+
+      <a class="header-link" href="./tests/index.html" target="_blank" rel="noopener">
+        <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 11 3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        Unit Tests
+      </a>
+    </div>
+  </header>
+
+  <section class="kpi-strip" aria-label="Tổng quan mạng giao dịch">
+    <article class="kpi-card">
+      <span class="kpi-label">Tài khoản duy nhất (V)</span>
+      <span class="kpi-value info" id="kpi-nodes">0</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Cạnh có hướng gộp (E)</span>
+      <span class="kpi-value" id="kpi-edges">0</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Giao dịch hợp lệ (N)</span>
+      <span class="kpi-value" id="kpi-txs">0</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Tổng dòng tiền</span>
+      <span class="kpi-value accent" id="kpi-money">0</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Số cây ATM</span>
+      <span class="kpi-value" id="kpi-atms">0</span>
+    </article>
+  </section>
+
+  <main id="main-workspace" class="workspace">
+    <!-- Left Sidebar: 3 Input Methods + Line Validation Diagnostics -->
+    <aside class="panel input-panel" aria-label="Nhập liệu và kiểm tra dữ liệu">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V4h16v3"></path>
+            <path d="M9 20h6"></path>
+            <path d="M12 4v16"></path>
+          </svg>
+          Dữ liệu giao dịch
+        </h2>
+        <span class="badge badge-info mono">3 nguồn nhập</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="segmented-tabs" role="tablist" aria-label="Phương thức nhập liệu">
+          <button
+            type="button"
+            class="segmented-tab"
+            role="tab"
+            id="input-tab-samples"
+            data-input-tab="samples"
+            aria-selected="true"
+            aria-controls="input-panel-samples"
+          >
+            Bộ mẫu
+          </button>
+          <button
+            type="button"
+            class="segmented-tab"
+            role="tab"
+            id="input-tab-paste"
+            data-input-tab="paste"
+            aria-selected="false"
+            aria-controls="input-panel-paste"
+          >
+            Dán text
+          </button>
+          <button
+            type="button"
+            class="segmented-tab"
+            role="tab"
+            id="input-tab-form"
+            data-input-tab="form"
+            aria-selected="false"
+            aria-controls="input-panel-form"
+          >
+            Biểu mẫu
+          </button>
+        </div>
+
+        <!-- Tab 1: Built-in Samples -->
+        <div id="input-panel-samples" role="tabpanel" aria-labelledby="input-tab-samples">
+          <div id="sample-list" class="sample-list"></div>
+        </div>
+
+        <!-- Tab 2: Paste Raw Text -->
+        <div id="input-panel-paste" role="tabpanel" aria-labelledby="input-tab-paste" class="hidden">
+          <div class="field">
+            <label class="field-label" for="raw-text-input">
+              Dán danh sách giao dịch (<span class="mono">Ctrl+Enter</span> để áp dụng)
+            </label>
+            <span class="field-hint">
+              Định dạng: <span class="mono">&lt;from&gt; &lt;to&gt; &lt;money&gt; &lt;HH:MM:SS&gt; &lt;atm&gt;</span> · Dòng bắt đầu bằng <span class="mono">#</span> là ghi chú.
+            </span>
+            <textarea
+              id="raw-text-input"
+              class="textarea"
+              spellcheck="false"
+              placeholder="T00001 T00002 1500 08:15:00 ATM01"
+            ></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn btn-primary btn-grow" id="apply-text-btn">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Phân tích &amp; Vẽ đồ thị
+            </button>
+            <button type="button" class="btn" id="clear-data-btn">Xóa trắng</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Single Transaction Form -->
+        <div id="input-panel-form" role="tabpanel" aria-labelledby="input-tab-form" class="hidden">
+          <form id="tx-form" novalidate>
+            <div id="form-error-summary" class="alert-box is-error hidden" role="alert" tabindex="-1" style="margin-bottom: 10px;"></div>
+            <div id="form-feedback" class="alert-box is-success hidden" role="status" style="margin-bottom: 10px;"></div>
+
+            <div class="field-grid" style="margin-bottom: 8px;">
+              <div class="field">
+                <label class="field-label" for="tx-from">Tài khoản nguồn</label>
+                <input
+                  id="tx-from"
+                  name="from"
+                  type="text"
+                  class="input mono"
+                  list="account-datalist"
+                  placeholder="T00001"
+                  autocomplete="off"
+                />
+                <p id="tx-from-error" class="field-error hidden"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="tx-to">Tài khoản đích</label>
+                <input
+                  id="tx-to"
+                  name="to"
+                  type="text"
+                  class="input mono"
+                  list="account-datalist"
+                  placeholder="T00002"
+                  autocomplete="off"
+                />
+                <p id="tx-to-error" class="field-error hidden"></p>
+              </div>
+            </div>
+
+            <div class="field-grid" style="margin-bottom: 8px;">
+              <div class="field">
+                <label class="field-label" for="tx-money">Số tiền (&gt; 0)</label>
+                <input
+                  id="tx-money"
+                  name="money"
+                  type="text"
+                  inputmode="decimal"
+                  class="input mono"
+                  placeholder="1500"
+                  autocomplete="off"
+                />
+                <p id="tx-money-error" class="field-error hidden"></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="tx-time">Thời điểm (HH:MM:SS)</label>
+                <input
+                  id="tx-time"
+                  name="timePoint"
+                  type="text"
+                  class="input mono"
+                  placeholder="10:30:00"
+                  value="10:30:00"
+                  autocomplete="off"
+                />
+                <p id="tx-time-error" class="field-error hidden"></p>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 12px;">
+              <label class="field-label" for="tx-atm">Mã cây ATM</label>
+              <input
+                id="tx-atm"
+                name="atm"
+                type="text"
+                class="input mono"
+                list="atm-datalist"
+                placeholder="ATM01"
+                autocomplete="off"
+              />
+              <p id="tx-atm-error" class="field-error hidden"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              Thêm giao dịch vào đồ thị
+            </button>
+          </form>
+
+          <datalist id="account-datalist"></datalist>
+          <datalist id="atm-datalist"></datalist>
+        </div>
+
+        <!-- Diagnostics: Errors & Warnings -->
+        <section class="diagnostics" aria-label="Kết quả kiểm tra dữ liệu theo dòng">
+          <div class="diagnostics-head">
+            <h3 class="diagnostics-title">Chẩn đoán đầu vào</h3>
+            <div id="diag-counts" class="diagnostics-counts"></div>
+          </div>
+          <div id="diag-list" class="issue-list"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Center Stage: Cytoscape Graph Canvas -->
+    <section class="panel graph-panel" aria-label="Đồ thị mạng giao dịch ngân hàng">
+      <div class="graph-toolbar">
+        <div class="toolbar-group" role="group" aria-label="Thuật toán dàn trang đồ thị">
+          <span class="toolbar-label">Bố cục:</span>
+          <button type="button" class="layout-btn" data-layout="cose" aria-pressed="true">COSE</button>
+          <button type="button" class="layout-btn" data-layout="circle" aria-pressed="false">Vòng tròn</button>
+          <button type="button" class="layout-btn" data-layout="breadthfirst" aria-pressed="false">Phân cấp</button>
+          <button type="button" class="layout-btn" data-layout="grid" aria-pressed="false">Lưới</button>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Điều khiển góc nhìn đồ thị">
+          <button type="button" class="btn btn-sm btn-icon" id="zoom-out-btn" aria-label="Thu nhỏ đồ thị" title="Thu nhỏ">
+            <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="zoom-in-btn" aria-label="Phóng to đồ thị" title="Phóng to">
+            <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M11 8v6"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-sm" id="fit-graph-btn">Căn vừa</button>
+          <button type="button" class="btn btn-sm" id="clear-selection-btn">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div id="cy-canvas" role="img" aria-label="Biểu đồ mạng giao dịch có hướng; bảng tài khoản bên phải cung cấp dữ liệu tương đương cho bàn phím và trình đọc màn hình."></div>
+        <div id="canvas-overlay" class="canvas-overlay hidden"></div>
+      </div>
+
+      <div class="graph-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch node-default" aria-hidden="true"></span>Tài khoản (cỡ theo tổng lượng)</span>
+          <span class="legend-item"><span class="legend-swatch node-selected" aria-hidden="true"></span>Đang chọn</span>
+          <span class="legend-item"><span class="legend-line outgoing" aria-hidden="true"></span>Tiền đi</span>
+          <span class="legend-item"><span class="legend-line incoming" aria-hidden="true"></span>Tiền đến</span>
+          <span class="legend-item"><span class="legend-line atm" aria-hidden="true"></span>Khớp ATM lọc</span>
+        </div>
+        <div id="live-status" class="status-bar" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Feature 1 (Stats / ATM Filter / Inspector) & Week 5 Previews -->
+    <aside class="panel analysis-panel" aria-label="Phân tích và tra cứu chi tiết">
+      <div class="panel-header">
+        <h2 class="panel-title" id="right-panel-title">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M3 9h18"></path>
+            <path d="M9 21V9"></path>
+          </svg>
+          Chức năng 1 — Thống kê &amp; Tra cứu
+        </h2>
+        <span class="badge badge-accent" id="right-panel-badge">Hoạt động</span>
+      </div>
+
+      <div class="panel-body">
+        <!-- Feature 1 Panel -->
+        <div id="feature-panel-stats" role="tabpanel" aria-labelledby="tab-btn-stats" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- ATM Filter -->
+          <section class="section-block" aria-label="Lọc theo mã ATM">
+            <div class="section-head">
+              <h3 class="section-title">Lọc theo cây ATM</h3>
+              <select id="atm-select" class="select" style="width: auto; min-height: 30px; padding: 2px 8px; font-size: 0.75rem;" aria-label="Chọn mã ATM để lọc">
+                <option value="">Tất cả ATM</option>
+              </select>
+            </div>
+            <div id="atm-chips" class="atm-chips"></div>
+            <div id="atm-summary" class="atm-summary hidden"></div>
+          </section>
+
+          <!-- Account Ranking & Search Table -->
+          <section class="section-block" aria-label="Bảng xếp hạng và tìm kiếm tài khoản">
+            <div class="section-head">
+              <h3 class="section-title">Danh sách tài khoản</h3>
+              <span class="badge badge-neutral mono" id="table-count-badge">0 tài khoản</span>
+            </div>
+
+            <div class="table-controls">
+              <label class="sr-only" for="account-search">Tìm kiếm mã tài khoản</label>
+              <input
+                id="account-search"
+                type="search"
+                class="input mono"
+                style="min-height: 32px; font-size: 0.78rem;"
+                placeholder="Tìm mã tài khoản (vd: T00001)..."
+              />
+              <label class="sr-only" for="sort-select">Sắp xếp bảng tài khoản</label>
+              <select id="sort-select" class="select" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.75rem;">
+                <option value="totalVolume:desc">Tổng GD ↓</option>
+                <option value="totalVolume:asc">Tổng GD ↑</option>
+                <option value="totalSent:desc">Tiền đi ↓</option>
+                <option value="totalSent:asc">Tiền đi ↑</option>
+                <option value="totalReceived:desc">Tiền đến ↓</option>
+                <option value="totalReceived:asc">Tiền đến ↑</option>
+                <option value="netFlow:desc">Ròng cao → thấp</option>
+                <option value="netFlow:asc">Ròng thấp → cao</option>
+                <option value="accountId:asc">Mã TK A → Z</option>
+                <option value="accountId:desc">Mã TK Z → A</option>
+                <option value="txCount:desc">Số GD ↓</option>
+                <option value="txCount:asc">Số GD ↑</option>
+              </select>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-sort-col="accountId" aria-sort="none">
+                      <button type="button" class="sort-btn" data-sort-key="accountId">Mã TK <span class="sort-ind" aria-hidden="true"></span></button>
+                    </th>
+                    <th scope="col" data-sort-col="totalSent" aria-sort="none">
+                      <button type="button" class="sort-btn num" data-sort-key="totalSent">Tiền đi <span class="sort-ind" aria-hidden="true"></span></button>
+                    </th>
+                    <th scope="col" data-sort-col="totalReceived" aria-sort="none">
+                      <button type="button" class="sort-btn num" data-sort-key="totalReceived">Tiền đến <span class="sort-ind" aria-hidden="true"></span></button>
+                    </th>
+                    <th scope="col" data-sort-col="netFlow" aria-sort="none">
+                      <button type="button" class="sort-btn num" data-sort-key="netFlow">Ròng <span class="sort-ind" aria-hidden="true"></span></button>
+                    </th>
+                    <th scope="col" data-sort-col="txCount" aria-sort="none">
+                      <button type="button" class="sort-btn num" data-sort-key="txCount">GD <span class="sort-ind" aria-hidden="true"></span></button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="accounts-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Account / Merged Edge Detail Inspector -->
+          <section class="section-block" aria-label="Chi tiết tài khoản hoặc cạnh gộp">
+            <div class="section-head">
+              <h3 class="section-title">Tra cứu chi tiết</h3>
+              <button type="button" class="btn btn-sm btn-ghost hidden" id="detail-clear-btn">Đóng</button>
+            </div>
+            <div id="detail-inspector"></div>
+          </section>
+        </div>
+
+        <!-- Feature 2 Preview (Week 5) -->
+        <div id="feature-panel-cycles" role="tabpanel" aria-labelledby="tab-btn-cycles" class="hidden">
+          <div class="preview-card">
+            <span class="badge badge-info" style="align-self: flex-start;">Lõi thuật toán đã hoàn tất · UI mô phỏng Tuần 5</span>
+            <h3>Chức năng 2 — Phát hiện chu trình đơn độ dài k (DFS)</h3>
+            <p>
+              Module thuần <span class="mono">src/core/cycle-dfs.js</span> đã cài đặt đầy đủ và vượt qua kiểm thử tự động.
+              Ở <strong>Tuần 5</strong>, giao diện sẽ kết nối trình phát mô phỏng từng bước từ mảng <span class="mono">steps[]</span>.
+            </p>
+            <ul class="preview-specs">
+              <li>Chọn tài khoản xuất phát và độ dài chu trình <span class="mono">k ≥ 2</span>.</li>
+              <li>Tùy chọn ràng buộc thời gian không giảm (<span class="mono">t₁ ≤ t₂ ≤ … ≤ tₖ</span>).</li>
+              <li>Hỗ trợ dừng sớm ngay khi tìm thấy chu trình đầu tiên hoặc giới hạn số kết quả.</li>
+              <li>Thanh điều khiển <strong>Play / Pause / Prev / Next / Speed</strong> và nhật ký giải thích từng bước quay lui DFS.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Feature 3 Preview (Week 5) -->
+        <div id="feature-panel-maxflow" role="tabpanel" aria-labelledby="tab-btn-maxflow" class="hidden">
+          <div class="preview-card">
+            <span class="badge badge-info" style="align-self: flex-start;">Lõi thuật toán đã hoàn tất · UI mô phỏng Tuần 5</span>
+            <h3>Chức năng 3 — Lưu lượng cực đại (Edmonds-Karp) &amp; Min-Cut</h3>
+            <p>
+              Module thuần <span class="mono">src/core/max-flow.js</span> và <span class="mono">ResidualGraph</span> đã hoàn tất kèm kiểm thử định lý Max-Flow Min-Cut.
+              Ở <strong>Tuần 5</strong>, giao diện sẽ trực quan hóa từng vòng BFS tăng luồng và lát cắt nhỏ nhất.
+            </p>
+            <ul class="preview-specs">
+              <li>Chọn nguồn <span class="mono">S</span> và đích <span class="mono">T</span> (<span class="mono">S ≠ T</span>).</li>
+              <li>Tô sáng đường tăng luồng ngắn nhất (BFS), hiển thị giá trị bottleneck và nhãn <span class="mono">flow / capacity</span>.</li>
+              <li>Tô nổi bật các cạnh nút cổ chai thuộc <strong>Min-Cut</strong> (<span class="mono">u ∈ R, v ∉ R</span>).</li>
+              <li>Điều khiển mô phỏng <strong>Play / Pause / Prev / Next / Speed</strong> từ <span class="mono">steps[]</span> tự chứa.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"
+    integrity="sha384-H3uzGzTfGHUAumB8+s4GEdfFwzAceN9wCCndN8AXubWKFIPuBSWKKtWDx7RhSf/z"
+    crossorigin="anonymous"
+  ></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

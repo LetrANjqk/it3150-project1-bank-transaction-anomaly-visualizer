@@ -52,7 +52,23 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
     return {
       ok: false,
       severity: 'error',
-      issue: { lineNumber, raw, message: 'Thiếu mã tài khoản nguồn (from_account).' },
+      issue: { lineNumber, raw, field: 'from', message: 'Thiếu mã tài khoản nguồn (from_account).' },
+    };
+  }
+
+  if (/\s/.test(from)) {
+    return {
+      ok: false,
+      severity: 'error',
+      issue: { lineNumber, raw, field: 'from', message: 'Mã tài khoản nguồn không được chứa khoảng trắng.' },
+    };
+  }
+
+  if (from.startsWith('#')) {
+    return {
+      ok: false,
+      severity: 'error',
+      issue: { lineNumber, raw, field: 'from', message: 'Mã tài khoản nguồn không được bắt đầu bằng dấu #.' },
     };
   }
 
@@ -60,7 +76,15 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
     return {
       ok: false,
       severity: 'error',
-      issue: { lineNumber, raw, message: 'Thiếu mã tài khoản đích (to_account).' },
+      issue: { lineNumber, raw, field: 'to', message: 'Thiếu mã tài khoản đích (to_account).' },
+    };
+  }
+
+  if (/\s/.test(to)) {
+    return {
+      ok: false,
+      severity: 'error',
+      issue: { lineNumber, raw, field: 'to', message: 'Mã tài khoản đích không được chứa khoảng trắng.' },
     };
   }
 
@@ -68,7 +92,15 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
     return {
       ok: false,
       severity: 'error',
-      issue: { lineNumber, raw, message: 'Thiếu mã ATM.' },
+      issue: { lineNumber, raw, field: 'atm', message: 'Thiếu mã ATM.' },
+    };
+  }
+
+  if (/\s/.test(atm)) {
+    return {
+      ok: false,
+      severity: 'error',
+      issue: { lineNumber, raw, field: 'atm', message: 'Mã ATM không được chứa khoảng trắng.' },
     };
   }
 
@@ -79,6 +111,7 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
       issue: {
         lineNumber,
         raw,
+        field: 'to',
         message: `Bỏ qua giao dịch tự chuyển cho chính mình (${from} -> ${to}).`,
       },
     };
@@ -102,6 +135,7 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
       issue: {
         lineNumber,
         raw,
+        field: 'money',
         message: `Số tiền không hợp lệ: "${String(rawMoney ?? '')}".`,
       },
     };
@@ -114,6 +148,7 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
       issue: {
         lineNumber,
         raw,
+        field: 'money',
         message: `Bỏ qua giao dịch có số tiền <= 0 (${money}).`,
       },
     };
@@ -127,6 +162,7 @@ export function validateTransactionFields(fields, lineNumber = null, raw = '') {
       issue: {
         lineNumber,
         raw,
+        field: 'timePoint',
         message: `Thời điểm không đúng định dạng HH:MM:SS (00:00:00–23:59:59): "${timePoint}".`,
       },
     };

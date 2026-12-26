@@ -5,7 +5,7 @@
 ![Stack](https://img.shields.io/badge/Stack-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
 ![Graph](https://img.shields.io/badge/Visualization-Cytoscape.js-0f766e)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-16a34a)
-![Tests](https://img.shields.io/badge/Tests-38%2F38%20passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-53%2F53%20passing-16a34a)
 
 ---
 
@@ -35,10 +35,10 @@ Toàn bộ cấu trúc dữ liệu và thuật toán trong `src/core/` được 
 | :--- | :--- | :--- | :--- |
 | **Bộ phân tích & kiểm tra đầu vào** | Đọc dữ liệu theo dòng, quy đổi `HH:MM:SS` sang giây (`0..86399`), kiểm tra cú pháp chặt và phân tách lỗi / cảnh báo | `src/core/parser.js` | Hoàn thành |
 | **Cấu trúc dữ liệu đồ thị** | Danh sách kề dạng `Map` (`O(V + E)`), gộp cạnh song song giữ giao dịch chi tiết, `ResidualGraph` cặp cạnh đối xứng qua chỉ số `rev` | `src/core/graph.js` | Hoàn thành |
-| **Chức năng 1 — Thống kê & Lọc ATM** | Thống kê tổng tiền đi/đến (`O(1)`), sắp xếp đa tiêu chí (`O(V log V)`), tra cứu chi tiết tài khoản (`O(k_u)`) & lọc theo mã ATM | `src/core/stats.js` | Hoàn thành lõi |
-| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, ghi trước `steps[]` | `src/core/cycle-dfs.js` | Hoàn thành lõi |
-| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), ghi trước `steps[]` | `src/core/max-flow.js` | Hoàn thành lõi |
-| **Giao diện web & Trực quan hóa** | Tích hợp Cytoscape.js, 3 cách nhập dữ liệu (dán text, form, bộ mẫu 5–15 tài khoản), trình phát mô phỏng từng bước | *Đang phát triển* | Tuần 3–5 |
+| **Chức năng 1 — Thống kê & Lọc ATM** | Thống kê tổng tiền đi/đến (`O(1)`), sắp xếp đa tiêu chí (`O(V log V)`), tìm kiếm, lọc theo mã ATM, tra cứu chi tiết tài khoản & cạnh gộp | `src/core/stats.js`, `src/ui/stats-panel.js` | Hoàn thành |
+| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, ghi trước `steps[]` | `src/core/cycle-dfs.js` | Hoàn thành lõi (UI Tuần 5) |
+| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), ghi trước `steps[]` | `src/core/max-flow.js` | Hoàn thành lõi (UI Tuần 5) |
+| **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 4 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu) & chẩn đoán lỗi theo dòng | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành (mô phỏng Tuần 5) |
 
 ---
 
@@ -76,37 +76,61 @@ Quy tắc kiểm tra hợp lệ:
 ├── AGENTS.md
 ├── PROGRESS.md
 ├── README.md
+├── index.html                 # Giao diện web chính (HTML5 + Cytoscape.js CDN)
 ├── package.json
+├── styles/
+│   ├── main.css               # Layout App Shell, bảng, form, responsive & A11y
+│   └── tokens.css             # Design tokens (OLED Dark Mode, Fira Sans/Code)
 ├── docs/
 │   ├── DEFENSE_QA.md
 │   └── De_xuat_de_tai_Project_I_LeTranManhTien.pdf
 ├── src/
+│   ├── app.js                 # Entrypoint kết nối state, đồ thị và 2 panel
 │   ├── core/
-│   │   ├── cycle-dfs.js      # DFS chu trình đơn độ dài k + ghi steps[]
-│   │   ├── graph.js          # TransactionGraph & ResidualGraph
-│   │   ├── max-flow.js       # Edmonds-Karp + Min-Cut + ghi steps[]
-│   │   ├── parser.js         # Parser & Validator đầu vào
-│   │   └── stats.js          # Thống kê, sắp xếp & lọc ATM
-│   └── data/
-│       └── samples.js        # 3 bộ dữ liệu mẫu (chu trình, max-flow, biên)
+│   │   ├── cycle-dfs.js       # DFS chu trình đơn độ dài k + ghi steps[]
+│   │   ├── graph.js           # TransactionGraph & ResidualGraph
+│   │   ├── max-flow.js        # Edmonds-Karp + Min-Cut + ghi steps[]
+│   │   ├── parser.js          # Parser & Validator đầu vào
+│   │   └── stats.js           # Thống kê, sắp xếp & lọc ATM
+│   ├── data/
+│   │   └── samples.js         # 4 bộ dữ liệu mẫu (chu trình, max-flow, biên, đa cụm 12 TK)
+│   └── ui/
+│       ├── format.js          # Định dạng tiền tệ vi-VN & xuất dòng chuẩn
+│       ├── graph-adapter.js   # Chuyển đồ thị -> Cytoscape elements & highlight
+│       ├── graph-view.js      # Wrapper Cytoscape.js (layout, zoom, highlight, fallback)
+│       ├── input-panel.js     # 3 nguồn nhập liệu & chẩn đoán lỗi/cảnh báo theo dòng
+│       ├── state.js           # AppState (rawText là single source of truth)
+│       └── stats-panel.js     # KPI strip, lọc ATM, bảng tài khoản & Detail Inspector
 └── tests/
     ├── cycle-dfs.test.js
     ├── graph.test.js
-    ├── index.html            # Chạy unit tests trực tiếp trên trình duyệt
+    ├── index.html             # Chạy unit tests trực tiếp trên trình duyệt
     ├── max-flow.test.js
     ├── parser.test.js
-    ├── run-all.js            # Entrypoint chạy test bằng Node.js CLI
-    ├── runner.js             # Test runner tối giản (zero dependency)
-    └── stats.test.js
+    ├── run-all.js             # Entrypoint chạy test bằng Node.js CLI
+    ├── runner.js              # Test runner tối giản (zero dependency)
+    ├── stats.test.js
+    └── ui-helpers.test.js     # Unit tests cho multiCluster12 & UI helpers thuần
 ```
 
 ---
 
-## Hướng dẫn chạy Unit Tests
+## Hướng dẫn chạy Web-app & Unit Tests
 
 Dự án **không có dependency ngoài** (`node_modules` không cần thiết).
 
-### 1. Chạy qua Node.js CLI
+### 1. Mở Web-app cục bộ
+
+Do trình duyệt chặn import ES Modules qua giao thức `file://`, hãy chạy một static server tại thư mục gốc dự án:
+
+```bash
+python -m http.server 8000
+```
+
+- Giao diện chính: `http://localhost:8000/index.html`
+- Trang chạy kiểm thử trình duyệt: `http://localhost:8000/tests/index.html`
+
+### 2. Chạy Unit Tests qua Node.js CLI
 
 Yêu cầu Node.js có hỗ trợ ES Modules (ví dụ Node.js LTS):
 
@@ -116,24 +140,14 @@ npm test
 node tests/run-all.js
 ```
 
-Kết quả hiện tại: **38/38 passed, 0 failed**.
-
-### 2. Chạy trực tiếp trên trình duyệt
-
-Do trình duyệt chặn import ES Modules qua giao thức `file://`, hãy mở một static server tại thư mục gốc dự án:
-
-```bash
-python -m http.server 8000
-```
-
-Sau đó truy cập `http://localhost:8000/tests/index.html` để xem báo cáo kiểm thử.
+Kết quả hiện tại: **53/53 passed, 0 failed**.
 
 ---
 
 ## Lộ trình & Tiến độ
 
-- [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`stats.js`, `cycle-dfs.js`, `max-flow.js`) và bộ unit tests (38/38 PASS).
-- [ ] **Tuần 3 – 4:** Giao diện web + tích hợp **Cytoscape.js** + Chức năng 1 & 3 phương thức nhập liệu.
+- [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`stats.js`, `cycle-dfs.js`, `max-flow.js`) và bộ unit tests.
+- [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12` và 53/53 unit tests PASS.
 - [ ] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3.
 - [ ] **Tuần 6:** Kiểm thử tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & chuẩn bị bảo vệ.
 
