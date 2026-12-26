@@ -131,6 +131,25 @@ Quy tắc kiểm tra hợp lệ:
 
 > Người mở demo trên **GitHub Pages** không cần cài C++ hay Emscripten vì file `src/wasm/algo.{js,wasm}` đã được build sẵn trong repo.
 
+### Quy trình tự đọc, sửa & build lại lõi C++
+
+Khi muốn tìm hiểu hoặc chỉnh sửa CTDL / thuật toán, **chỉ sửa trong `cpp/`** (không sửa thuật toán bằng JS):
+
+| Muốn xem / sửa | File C++ |
+| :--- | :--- |
+| Kiểm tra cú pháp & parse dữ liệu đầu vào | `cpp/parser.cpp` |
+| `TransactionGraph` & `ResidualGraph` | `cpp/graph.cpp` |
+| Chức năng 1 — Thống kê, `std::sort` & lọc ATM | `cpp/stats.cpp` |
+| Chức năng 2 — DFS chu trình đơn độ dài `k` | `cpp/cycle_dfs.cpp` |
+| Chức năng 3 — Edmonds-Karp & Min-Cut | `cpp/max_flow.cpp` |
+| Cầu nối Embind xuất hàm sang JavaScript | `cpp/wasm_bridge.cpp` |
+
+Thứ tự thao tác chuẩn sau mỗi lần sửa code C++:
+1. Sửa file tương ứng trong `cpp/`.
+2. Chạy test native bằng `g++` (`scripts/test-cpp.ps1`) để bắt lỗi nhanh.
+3. Build lại WebAssembly (`scripts/build-wasm.ps1`) để cập nhật `src/wasm/algo.{js,wasm}`.
+4. Chạy lại test Wasm (`node tests/run-all.js` hoặc mở `tests/index.html` trên trình duyệt) và **commit kèm `src/wasm/algo.{js,wasm}`** để GitHub Pages nhận bản mới.
+
 ### 1. Chạy Unit Test C++ Native (`g++`)
 
 ```powershell
