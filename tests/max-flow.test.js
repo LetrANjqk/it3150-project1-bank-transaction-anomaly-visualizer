@@ -1,8 +1,11 @@
 import { describe, test, assertEqual, assertDeepEqual, assertTruthy } from './runner.js';
-import { TransactionGraph, FLOAT_EPS } from '../src/core/graph.js';
-import { parseTransactions } from '../src/core/parser.js';
+import {
+  TransactionGraph,
+  FLOAT_EPS,
+  parseTransactions,
+  computeMaxFlow,
+} from '../src/wasm/engine.js';
 import { SAMPLES } from '../src/data/samples.js';
-import { computeMaxFlow } from '../src/core/max-flow.js';
 
 describe('max-flow.js — Edmonds-Karp & Min-Cut', () => {
   test('blocks S === T and missing source or sink accounts', () => {

@@ -1,3 +1,4 @@
+import { initEngine } from '../src/wasm/engine.js';
 import { runTests } from './runner.js';
 import './parser.test.js';
 import './graph.test.js';
@@ -6,6 +7,7 @@ import './cycle-dfs.test.js';
 import './max-flow.test.js';
 import './ui-helpers.test.js';
 
+await initEngine();
 const summary = await runTests();
 
 for (const suite of summary.suites) {

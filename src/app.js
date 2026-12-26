@@ -1,3 +1,4 @@
+import { initEngine } from './wasm/engine.js';
 import { computeHighlightState } from './ui/graph-adapter.js';
 import { GraphView } from './ui/graph-view.js';
 import { InputPanel } from './ui/input-panel.js';
@@ -22,12 +23,28 @@ const FEATURE_HEADERS = {
   },
 };
 
-function initApp() {
+async function initApp() {
+  const overlayEl = document.getElementById('canvas-overlay');
+  try {
+    await initEngine();
+  } catch (err) {
+    if (overlayEl) {
+      overlayEl.replaceChildren();
+      const strong = document.createElement('strong');
+      strong.textContent = 'Không thể khởi tạo lõi thuật toán C++ WebAssembly';
+      const desc = document.createElement('span');
+      desc.textContent = `Chi tiết: ${err?.message ?? String(err)}. Hãy mở ứng dụng qua HTTP server (không mở trực tiếp file://).`;
+      overlayEl.append(strong, desc);
+      overlayEl.classList.remove('hidden');
+    }
+    return;
+  }
+
   const appState = new AppState();
 
   const graphView = new GraphView({
     container: document.getElementById('cy-canvas'),
-    overlayEl: document.getElementById('canvas-overlay'),
+    overlayEl,
     onSelectNode: (accountId) => appState.selectAccount(accountId),
     onSelectEdge: (from, to) => appState.selectEdge(from, to),
     onClearSelection: () => appState.clearSelection(),

@@ -1,11 +1,11 @@
 # Bank Transaction Anomaly Visualizer
 
-> Web-app minh họa phân tích và phát hiện giao dịch ngân hàng bất thường (chạy hoàn toàn phía client, không framework, không build tool).
+> Web-app minh họa phân tích và phát hiện giao dịch ngân hàng bất thường (**Lõi CTDL & Thuật toán bằng C++17 biên dịch sang WebAssembly** + giao diện HTML/CSS/JS thuần & Cytoscape.js, chạy hoàn toàn phía client).
 
-![Stack](https://img.shields.io/badge/Stack-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
+![Core](https://img.shields.io/badge/Core-C%2B%2B17%20%E2%86%92%20WebAssembly-00599C)
+![Stack](https://img.shields.io/badge/UI-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
 ![Graph](https://img.shields.io/badge/Visualization-Cytoscape.js-0f766e)
-![Dependencies](https://img.shields.io/badge/Dependencies-Zero-16a34a)
-![Tests](https://img.shields.io/badge/Tests-53%2F53%20passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2053%20Wasm%20passing-16a34a)
 
 ---
 
@@ -17,7 +17,7 @@
 | **Học phần** | IT3150 — Project I |
 | **Sinh viên thực hiện** | Lê Trần Mạnh Tiến (MSSV: `202416620`) |
 | **Giảng viên hướng dẫn** | Nguyễn Kiêm Hiếu |
-| **Triển khai mục tiêu** | GitHub Pages (thuần HTML + CSS + JavaScript + Cytoscape.js) |
+| **Triển khai mục tiêu** | GitHub Pages (C++17 → WebAssembly + HTML/CSS/JS + Cytoscape.js, chạy 100% phía client) |
 
 ---
 
@@ -25,7 +25,7 @@
 
 Dự án mô hình hóa mạng giao dịch ngân hàng dưới dạng **đồ thị có hướng có trọng số** (`TransactionGraph`), trong đó các giao dịch song song cùng chiều `A -> B` được gộp tổng số tiền thành một cạnh duy nhất nhưng vẫn lưu lại đầy đủ từng bản ghi gốc (`money`, `timePoint`, `timeSeconds`, `atm`).
 
-Toàn bộ cấu trúc dữ liệu và thuật toán trong `src/core/` được **tách sạch khỏi giao diện**, viết bằng ES Modules thuần để chạy đồng nhất trên cả Node.js CLI lẫn trình duyệt. Hai thuật toán duyệt đồ thị (DFS và Edmonds-Karp) dùng cơ chế **ghi trước danh sách bước (`steps[]`) tự chứa** thay vì `setTimeout`, sẵn sàng cho trình phát mô phỏng **Play / Pause / Prev / Next / Speed** ở các tuần kế tiếp.
+Toàn bộ cấu trúc dữ liệu và thuật toán được viết bằng **C++17 chuẩn STL** trong `cpp/` (dễ đọc, dễ học, test native bằng `g++`), sau đó biên dịch bằng **Emscripten (`em++` + Embind)** thành `src/wasm/algo.{js,wasm}` và bọc qua `src/wasm/engine.js` để chạy trực tiếp trong trình duyệt lẫn Node.js. Hai thuật toán duyệt đồ thị (DFS và Edmonds-Karp) dùng cơ chế **ghi trước danh sách bước (`steps[]`) tự chứa** thay vì `setTimeout`, sẵn sàng cho trình phát mô phỏng **Play / Pause / Prev / Next / Speed** ở Tuần 5.
 
 ---
 
@@ -33,11 +33,12 @@ Toàn bộ cấu trúc dữ liệu và thuật toán trong `src/core/` được 
 
 | Tính năng | Mô tả & Độ phức tạp | Module | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| **Bộ phân tích & kiểm tra đầu vào** | Đọc dữ liệu theo dòng, quy đổi `HH:MM:SS` sang giây (`0..86399`), kiểm tra cú pháp chặt và phân tách lỗi / cảnh báo | `src/core/parser.js` | Hoàn thành |
-| **Cấu trúc dữ liệu đồ thị** | Danh sách kề dạng `Map` (`O(V + E)`), gộp cạnh song song giữ giao dịch chi tiết, `ResidualGraph` cặp cạnh đối xứng qua chỉ số `rev` | `src/core/graph.js` | Hoàn thành |
-| **Chức năng 1 — Thống kê & Lọc ATM** | Thống kê tổng tiền đi/đến (`O(1)`), sắp xếp đa tiêu chí (`O(V log V)`), tìm kiếm, lọc theo mã ATM, tra cứu chi tiết tài khoản & cạnh gộp | `src/core/stats.js`, `src/ui/stats-panel.js` | Hoàn thành |
-| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, ghi trước `steps[]` | `src/core/cycle-dfs.js` | Hoàn thành lõi (UI Tuần 5) |
-| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), ghi trước `steps[]` | `src/core/max-flow.js` | Hoàn thành lõi (UI Tuần 5) |
+| **Bộ phân tích & kiểm tra đầu vào** | Đọc dữ liệu theo dòng, quy đổi `HH:MM:SS` sang giây (`0..86399`), kiểm tra cú pháp chặt và phân tách lỗi / cảnh báo | `cpp/parser.{hpp,cpp}` | Hoàn thành |
+| **Cấu trúc dữ liệu đồ thị** | Danh sách kề `std::unordered_map` (`O(V + E)`), gộp cạnh song song giữ giao dịch chi tiết, `ResidualGraph` cặp cạnh đối xứng qua chỉ số `rev` | `cpp/graph.{hpp,cpp}` | Hoàn thành |
+| **Chức năng 1 — Thống kê & Lọc ATM** | Thống kê tổng tiền đi/đến (`O(1)`), sắp xếp đa tiêu chí (`std::sort`, `O(V log V)`), tìm kiếm, lọc theo mã ATM, tra cứu chi tiết tài khoản & cạnh gộp | `cpp/stats.{hpp,cpp}`, `src/ui/stats-panel.js` | Hoàn thành |
+| **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, ghi trước `steps[]` | `cpp/cycle_dfs.{hpp,cpp}` | Hoàn thành lõi (UI Tuần 5) |
+| **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), ghi trước `steps[]` | `cpp/max_flow.{hpp,cpp}` | Hoàn thành lõi (UI Tuần 5) |
+| **Cầu nối WebAssembly (Embind)** | Biên dịch C++17 → `algo.{js,wasm}` chạy trên cả trình duyệt lẫn Node.js, bọc API đồng bộ và giải phóng bộ nhớ qua `dispose()` | `cpp/wasm_bridge.cpp`, `src/wasm/engine.js` | Hoàn thành |
 | **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 4 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu) & chẩn đoán lỗi theo dòng | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành (mô phỏng Tuần 5) |
 
 ---
@@ -84,16 +85,27 @@ Quy tắc kiểm tra hợp lệ:
 ├── docs/
 │   ├── DEFENSE_QA.md
 │   └── De_xuat_de_tai_Project_I_LeTranManhTien.pdf
+├── cpp/                       # Lõi CTDL & 3 thuật toán bằng C++17 chuẩn STL
+│   ├── types.hpp              # Struct dữ liệu & hằng số FLOAT_EPS
+│   ├── parser.{hpp,cpp}       # Parser & Validator đầu vào
+│   ├── graph.{hpp,cpp}        # TransactionGraph & ResidualGraph
+│   ├── stats.{hpp,cpp}        # Thống kê, std::sort & lọc ATM
+│   ├── cycle_dfs.{hpp,cpp}    # DFS chu trình đơn độ dài k + ghi steps[]
+│   ├── max_flow.{hpp,cpp}     # Edmonds-Karp + Min-Cut + ghi steps[]
+│   ├── json_writer.hpp        # Tiện ích serialize JSON tối giản
+│   ├── wasm_bridge.cpp        # Cầu nối Embind xuất BankAnalyzer sang JS
+│   └── tests/test_core.cpp    # Unit tests C++ native (chạy bằng g++)
+├── scripts/
+│   ├── test-cpp.ps1           # Biên dịch & chạy test C++ bằng g++
+│   └── build-wasm.ps1         # Biên dịch C++ -> src/wasm/algo.{js,wasm}
 ├── src/
-│   ├── app.js                 # Entrypoint kết nối state, đồ thị và 2 panel
-│   ├── core/
-│   │   ├── cycle-dfs.js       # DFS chu trình đơn độ dài k + ghi steps[]
-│   │   ├── graph.js           # TransactionGraph & ResidualGraph
-│   │   ├── max-flow.js        # Edmonds-Karp + Min-Cut + ghi steps[]
-│   │   ├── parser.js          # Parser & Validator đầu vào
-│   │   └── stats.js           # Thống kê, sắp xếp & lọc ATM
+│   ├── app.js                 # Entrypoint khởi tạo Wasm & nối 2 panel
 │   ├── data/
 │   │   └── samples.js         # 4 bộ dữ liệu mẫu (chu trình, max-flow, biên, đa cụm 12 TK)
+│   ├── wasm/
+│   │   ├── algo.js            # Emscripten ES6 glue code (auto-generated)
+│   │   ├── algo.wasm          # Bytecode WebAssembly biên dịch từ cpp/
+│   │   └── engine.js          # Wrapper JS quản lý initEngine() & dispose()
 │   └── ui/
 │       ├── format.js          # Định dạng tiền tệ vi-VN & xuất dòng chuẩn
 │       ├── graph-adapter.js   # Chuyển đồ thị -> Cytoscape elements & highlight
@@ -115,24 +127,38 @@ Quy tắc kiểm tra hợp lệ:
 
 ---
 
-## Hướng dẫn chạy Web-app & Unit Tests
+## Hướng dẫn Build, Chạy Web-app & Unit Tests
 
-Dự án **không có dependency ngoài** (`node_modules` không cần thiết).
+> Người mở demo trên **GitHub Pages** không cần cài C++ hay Emscripten vì file `src/wasm/algo.{js,wasm}` đã được build sẵn trong repo.
 
-### 1. Mở Web-app cục bộ
+### 1. Chạy Unit Test C++ Native (`g++`)
 
-Do trình duyệt chặn import ES Modules qua giao thức `file://`, hãy chạy một static server tại thư mục gốc dự án:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/test-cpp.ps1
+```
+
+Kết quả hiện tại: **39/39 passed, 0 failed**.
+
+### 2. Build lại WebAssembly khi sửa code trong `cpp/`
+
+Yêu cầu đã cài Emscripten SDK tại `C:\emsdk`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-wasm.ps1
+```
+
+### 3. Mở Web-app cục bộ
+
+Do trình duyệt chặn import ES Modules / tải `.wasm` qua giao thức `file://`, hãy chạy một static server tại thư mục gốc dự án:
 
 ```bash
 python -m http.server 8000
 ```
 
 - Giao diện chính: `http://localhost:8000/index.html`
-- Trang chạy kiểm thử trình duyệt: `http://localhost:8000/tests/index.html`
+- Trang chạy kiểm thử Wasm trên trình duyệt: `http://localhost:8000/tests/index.html`
 
-### 2. Chạy Unit Tests qua Node.js CLI
-
-Yêu cầu Node.js có hỗ trợ ES Modules (ví dụ Node.js LTS):
+### 4. Chạy Unit Tests WebAssembly qua Node.js CLI
 
 ```bash
 npm test
@@ -140,14 +166,14 @@ npm test
 node tests/run-all.js
 ```
 
-Kết quả hiện tại: **53/53 passed, 0 failed**.
+Kết quả hiện tại: **53/53 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
 
 ---
 
 ## Lộ trình & Tiến độ
 
-- [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`stats.js`, `cycle-dfs.js`, `max-flow.js`) và bộ unit tests.
-- [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12` và 53/53 unit tests PASS.
+- [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`cpp/stats.cpp`, `cpp/cycle_dfs.cpp`, `cpp/max_flow.cpp`) và bộ unit tests.
+- [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12`, chuyển toàn bộ lõi sang **C++17 + WebAssembly** (39/39 test C++ & 53/53 test Wasm PASS).
 - [ ] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3.
 - [ ] **Tuần 6:** Kiểm thử tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & chuẩn bị bảo vệ.
 

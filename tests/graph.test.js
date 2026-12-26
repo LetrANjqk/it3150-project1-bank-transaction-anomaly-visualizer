@@ -6,8 +6,7 @@ import {
   assertTruthy,
   assertThrows,
 } from './runner.js';
-import { TransactionGraph } from '../src/core/graph.js';
-import { parseTransactions } from '../src/core/parser.js';
+import { TransactionGraph, parseTransactions } from '../src/wasm/engine.js';
 import { SAMPLES } from '../src/data/samples.js';
 
 describe('graph.js — TransactionGraph', () => {
@@ -236,5 +235,17 @@ describe('graph.js — ResidualGraph', () => {
     graph.addTransaction({ from: 'T', to: 'U', money: 100, atm: 'ATM02' });
     assertEqual(st.capacity, 0.3);
     assertEqual(residual.nodes.size, 2);
+
+    // Foreign edge throws RangeError
+    assertThrows(() => residual.augment({ from: 'S', to: 'T', capacity: 1, flow: 0, rev: 0 }, 0.1), RangeError);
+
+    // dispose() is idempotent and Wasm calls after dispose() throw clearly
+    residual.dispose();
+    residual.dispose();
+    assertThrows(() => residual.augment(st, 0.1), Error);
+
+    graph.dispose();
+    graph.dispose();
+    assertThrows(() => graph.addTransaction({ from: 'A', to: 'B', money: 10 }), Error);
   });
 });

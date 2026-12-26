@@ -3,7 +3,7 @@ import {
   getAccountDetail,
   getAtmList,
   getSortedAccounts,
-} from '../core/stats.js';
+} from '../wasm/engine.js';
 import { formatMoney, formatSignedMoney } from './format.js';
 
 function getSignedClass(value) {

@@ -1,4 +1,4 @@
-import { parseTransactions, validateTransactionFields } from '../core/parser.js';
+import { parseTransactions, validateTransactionFields } from '../wasm/engine.js';
 import { SAMPLES } from '../data/samples.js';
 import { formatMoney } from './format.js';
 

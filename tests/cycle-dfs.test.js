@@ -1,8 +1,10 @@
 import { describe, test, assertEqual, assertDeepEqual, assertTruthy } from './runner.js';
-import { TransactionGraph } from '../src/core/graph.js';
-import { parseTransactions } from '../src/core/parser.js';
+import {
+  TransactionGraph,
+  parseTransactions,
+  findSimpleCycles,
+} from '../src/wasm/engine.js';
 import { SAMPLES } from '../src/data/samples.js';
-import { findSimpleCycles } from '../src/core/cycle-dfs.js';
 
 describe('cycle-dfs.js — Simple cycle DFS of length k', () => {
   test('validates k >= 2 integer and existing startAccount', () => {

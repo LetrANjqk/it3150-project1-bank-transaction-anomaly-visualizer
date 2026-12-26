@@ -1,6 +1,8 @@
-import { parseTransactions, validateTransactionFields } from '../core/parser.js';
-import { TransactionGraph } from '../core/graph.js';
-import { VALID_SORT_FIELDS } from '../core/stats.js';
+import {
+  TransactionGraph,
+  VALID_SORT_FIELDS,
+  validateTransactionFields,
+} from '../wasm/engine.js';
 import { SAMPLES } from '../data/samples.js';
 import { formatTransactionLine } from './format.js';
 
@@ -18,12 +20,12 @@ export class AppState {
     /** @type {Set<Function>} */
     this.listeners = new Set();
 
-    const emptyParse = parseTransactions('');
+    const empty = TransactionGraph.fromRawText('');
     this.state = {
       rawText: '',
       activeSampleId: null,
-      parseResult: emptyParse,
-      graph: new TransactionGraph([]),
+      parseResult: empty.parseResult,
+      graph: empty.graph,
       graphVersion: 0,
       activeInputTab: 'samples',
       activeFeatureTab: 'stats',
@@ -64,8 +66,7 @@ export class AppState {
 
   #applyRawText(rawText, { sampleId = null, statusMessage = '' } = {}) {
     const text = typeof rawText === 'string' ? rawText : '';
-    const parseResult = parseTransactions(text);
-    const graph = new TransactionGraph(parseResult.transactions);
+    const { parseResult, graph } = TransactionGraph.fromRawText(text);
 
     const prev = this.state;
     const nextSelectedAccount =
@@ -96,6 +97,9 @@ export class AppState {
       activeAtm: nextActiveAtm,
       lastStatusMessage: statusMessage || defaultMsg,
     };
+
+    // Free the replaced C++ BankAnalyzer instance on the Wasm heap
+    prev.graph?.dispose?.();
 
     this.#emit('data', true);
     return { parseResult, graph };

@@ -1,7 +1,9 @@
 import { describe, test, assertEqual, assertDeepEqual, assertTruthy } from './runner.js';
-import { parseTransactions } from '../src/core/parser.js';
-import { TransactionGraph } from '../src/core/graph.js';
-import { findSimpleCycles } from '../src/core/cycle-dfs.js';
+import {
+  parseTransactions,
+  TransactionGraph,
+  findSimpleCycles,
+} from '../src/wasm/engine.js';
 import { SAMPLES } from '../src/data/samples.js';
 import {
   formatMoney,

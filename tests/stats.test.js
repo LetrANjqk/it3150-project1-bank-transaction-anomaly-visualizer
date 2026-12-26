@@ -1,13 +1,13 @@
 import { describe, test, assertEqual, assertDeepEqual, assertTruthy } from './runner.js';
-import { TransactionGraph } from '../src/core/graph.js';
-import { parseTransactions } from '../src/core/parser.js';
-import { SAMPLES } from '../src/data/samples.js';
 import {
+  TransactionGraph,
+  parseTransactions,
   getSortedAccounts,
   getAccountDetail,
   filterByAtm,
   getAtmList,
-} from '../src/core/stats.js';
+} from '../src/wasm/engine.js';
+import { SAMPLES } from '../src/data/samples.js';
 
 describe('stats.js — Account stats, sorting & ATM filtering', () => {
   test('sorts accounts by multiple criteria with deterministic accountId tie-breaker', () => {

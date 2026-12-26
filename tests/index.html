@@ -44,11 +44,12 @@
   </style>
 </head>
 <body>
-  <h1>Unit Tests — Tuần 1–4 (Parser, Đồ thị, Thuật toán &amp; UI Helpers)</h1>
+  <h1>Unit Tests — C++17 WebAssembly &amp; UI Helpers</h1>
   <div id="summary" class="summary">Đang chạy kiểm thử...</div>
   <div id="results"></div>
 
   <script type="module">
+    import { initEngine } from '../src/wasm/engine.js';
     import { runTests } from './runner.js';
     import './parser.test.js';
     import './graph.test.js';
@@ -59,6 +60,7 @@
 
     const summaryEl = document.getElementById('summary');
     const resultsEl = document.getElementById('results');
+    await initEngine();
     const result = await runTests();
 
     summaryEl.textContent = `${result.passed}/${result.total} passed, ${result.failed} failed`;

@@ -8,7 +8,7 @@ import {
   parseTimeToSeconds,
   validateTransactionFields,
   parseTransactions,
-} from '../src/core/parser.js';
+} from '../src/wasm/engine.js';
 import { SAMPLES } from '../src/data/samples.js';
 
 describe('parser.js — parseTimeToSeconds', () => {
@@ -97,20 +97,48 @@ describe('parser.js — validateTransactionFields', () => {
     }
   });
 
-  test('returns warning for negative zero money and error for null fields object', () => {
+  test('returns warning for negative zero money and error for null fields or Infinity', () => {
     const nullFields = validateTransactionFields(null);
     assertEqual(nullFields.ok, false);
     assertEqual(nullFields.severity, 'error');
 
-    const negZero = validateTransactionFields({
+    const negZeroStr = validateTransactionFields({
       from: 'A',
       to: 'B',
       money: '-0',
       timePoint: '09:00:00',
       atm: 'ATM01',
     });
-    assertEqual(negZero.ok, false);
-    assertEqual(negZero.severity, 'warning');
+    assertEqual(negZeroStr.ok, false);
+    assertEqual(negZeroStr.severity, 'warning');
+
+    const negZeroNum = validateTransactionFields({
+      from: 'A',
+      to: 'B',
+      money: -0,
+      timePoint: '09:00:00',
+      atm: 'ATM01',
+    });
+    assertEqual(negZeroNum.ok, false);
+    assertEqual(negZeroNum.severity, 'warning');
+
+    for (const bad of [Infinity, -Infinity]) {
+      const infRes = validateTransactionFields({
+        from: 'A',
+        to: 'B',
+        money: bad,
+        timePoint: '09:00:00',
+        atm: 'ATM01',
+      });
+      assertEqual(infRes.ok, false);
+      assertEqual(infRes.severity, 'error');
+    }
+
+    // Round-trip special chars & Vietnamese UTF-8 through C++ JSON serializer
+    const special = parseTransactions('Tài"Khoản\\A B\t100\t08:00:00\tATM\x01việt');
+    assertEqual(special.errors.length, 0);
+    assertEqual(special.transactions[0].from, 'Tài"Khoản\\A');
+    assertEqual(special.transactions[0].atm, 'ATM\x01việt');
   });
 
   test('returns error for missing required fields', () => {
