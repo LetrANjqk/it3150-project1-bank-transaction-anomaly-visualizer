@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Tests — Bank Transaction Anomaly Visualizer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .summary {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+    .summary.pass { background: #dcfce7; color: #166534; }
+    .summary.fail { background: #fee2e2; color: #991b1b; }
+    .suite {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .suite h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+    .case { font-size: 0.92rem; padding: 0.25rem 0; }
+    .case.pass { color: #15803d; }
+    .case.fail { color: #b91c1c; }
+    .error {
+      margin: 0.2rem 0 0.4rem 1.2rem;
+      padding: 0.4rem 0.6rem;
+      background: #fef2f2;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Unit Tests — Tuần 1–2 (Parser &amp; CTDL Đồ thị)</h1>
+  <div id="summary" class="summary">Đang chạy kiểm thử...</div>
+  <div id="results"></div>
+
+  <script type="module">
+    import { runTests } from './runner.js';
+    import './parser.test.js';
+    import './graph.test.js';
+
+    const summaryEl = document.getElementById('summary');
+    const resultsEl = document.getElementById('results');
+    const result = await runTests();
+
+    summaryEl.textContent = `${result.passed}/${result.total} passed, ${result.failed} failed`;
+    summaryEl.className = `summary ${result.failed === 0 ? 'pass' : 'fail'}`;
+
+    for (const suite of result.suites) {
+      const section = document.createElement('section');
+      section.className = 'suite';
+
+      const heading = document.createElement('h2');
+      heading.textContent = suite.name;
+      section.appendChild(heading);
+
+      for (const c of suite.cases) {
+        const row = document.createElement('div');
+        row.className = `case ${c.ok ? 'pass' : 'fail'}`;
+        row.textContent = `${c.ok ? 'PASS' : 'FAIL'} — ${c.name}`;
+        section.appendChild(row);
+
+        if (!c.ok && c.error) {
+          const err = document.createElement('div');
+          err.className = 'error';
+          err.textContent = c.error;
+          section.appendChild(err);
+        }
+      }
+
+      resultsEl.appendChild(section);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "bank-transaction-anomaly-visualizer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-all.js"
+  }
+}
