@@ -1,4 +1,4 @@
-const FLOAT_EPS = 1e-9;
+export const FLOAT_EPS = 1e-9;
 
 /**
  * Directed weighted graph representing bank accounts and merged transactions.
@@ -60,7 +60,12 @@ export class TransactionGraph {
       return false;
     }
 
-    const normalizedTx = from === tx.from && to === tx.to ? tx : { ...tx, from, to };
+    const atm = typeof tx.atm === 'string' ? tx.atm.trim() : '';
+    const needsAtmNorm = typeof tx.atm === 'string' && atm !== tx.atm;
+    const normalizedTx =
+      from === tx.from && to === tx.to && !needsAtmNorm
+        ? tx
+        : { ...tx, from, to, ...(needsAtmNorm ? { atm } : {}) };
 
     this.#ensureAccount(from);
     this.#ensureAccount(to);
@@ -96,8 +101,8 @@ export class TransactionGraph {
     receiverStats.netFlow = receiverStats.totalReceived - receiverStats.totalSent;
     receiverStats.transactions.push(normalizedTx);
 
-    if (normalizedTx.atm) {
-      this.atms.add(normalizedTx.atm);
+    if (atm) {
+      this.atms.add(atm);
     }
 
     this.transactions.push(normalizedTx);
@@ -232,6 +237,11 @@ export class ResidualGraph {
     }
 
     const appliedDelta = delta > remaining ? remaining : delta;
+    if (appliedDelta <= 0) {
+      throw new RangeError(
+        `Cạnh ${edge.from} -> ${edge.to} không còn sức chứa thặng dư để tăng luồng.`,
+      );
+    }
     edge.flow += appliedDelta;
     const revEdge = this.adj.get(edge.to)[edge.rev];
     revEdge.flow -= appliedDelta;

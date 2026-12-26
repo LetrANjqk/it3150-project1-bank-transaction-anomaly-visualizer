@@ -1,6 +1,9 @@
 import { runTests } from './runner.js';
 import './parser.test.js';
 import './graph.test.js';
+import './stats.test.js';
+import './cycle-dfs.test.js';
+import './max-flow.test.js';
 
 const summary = await runTests();
 

@@ -127,6 +127,17 @@ describe('graph.js — TransactionGraph', () => {
     assertEqual(graph.getNeighbors('C').length, 0);
     assertEqual(graph.getAllEdges().length, 3);
   });
+
+  test('trims ATM codes before storing in transactions and atms set', () => {
+    const graph = new TransactionGraph([
+      { from: 'A', to: 'B', money: 100, atm: '  ATM01  ' },
+      { from: 'B', to: 'C', money: 200, atm: '   ' },
+    ]);
+
+    assertDeepEqual(Array.from(graph.atms), ['ATM01']);
+    assertEqual(graph.transactions[0].atm, 'ATM01');
+    assertEqual(graph.transactions[1].atm, '');
+  });
 });
 
 describe('graph.js — ResidualGraph', () => {
@@ -185,6 +196,7 @@ describe('graph.js — ResidualGraph', () => {
     residual.augment(st, 500);
     assertEqual(residual.residualCapacity(st), 0);
     assertThrows(() => residual.augment(st, 1), RangeError);
+    assertThrows(() => residual.augment(st, 1e-12), RangeError);
   });
 
   test('builds residual graph cleanly for maxFlowBottleneck sample', () => {
