@@ -1,4 +1,8 @@
-import { buildCytoscapeElements } from './graph-adapter.js';
+import {
+  MIN_NODE_SIZE,
+  buildCytoscapeElements,
+  computeEdgeLabelOffsets,
+} from './graph-adapter.js';
 
 const ALL_VISUAL_CLASSES = [
   'dimmed',
@@ -34,29 +38,35 @@ const LAYOUT_OPTIONS = {
   cose: {
     name: 'cose',
     animate: false,
-    padding: 48,
-    nodeRepulsion: () => 12000,
-    idealEdgeLength: () => 150,
-    edgeElasticity: () => 120,
-    gravity: 0.25,
-    numIter: 600,
+    padding: 56,
+    nodeRepulsion: () => 28000,
+    nodeOverlap: 48,
+    idealEdgeLength: () => 220,
+    edgeElasticity: () => 100,
+    gravity: 0.16,
+    numIter: 900,
   },
   circle: {
     name: 'circle',
     animate: false,
-    padding: 48,
+    padding: 56,
+    avoidOverlap: true,
+    spacingFactor: 1.35,
   },
   breadthfirst: {
     name: 'breadthfirst',
     directed: true,
     animate: false,
-    padding: 48,
-    spacingFactor: 1.35,
+    padding: 56,
+    avoidOverlap: true,
+    spacingFactor: 1.65,
   },
   grid: {
     name: 'grid',
     animate: false,
-    padding: 48,
+    padding: 56,
+    avoidOverlap: true,
+    spacingFactor: 1.35,
   },
 };
 
@@ -73,12 +83,12 @@ function createCytoscapeStyles() {
         'border-color': '#38bdf8',
         color: '#f8fafc',
         'font-family': 'Fira Code, ui-monospace, monospace',
-        'font-size': 11,
+        'font-size': 10.5,
         'font-weight': 600,
         'text-valign': 'center',
         'text-halign': 'center',
         'text-wrap': 'ellipsis',
-        'text-max-width': '84px',
+        'text-max-width': (ele) => `${Math.max(38, (ele.data('size') || MIN_NODE_SIZE) - 12)}px`,
         'text-outline-color': '#020617',
         'text-outline-width': 2,
         'transition-property': 'background-color, border-color, opacity, border-width',
@@ -91,23 +101,25 @@ function createCytoscapeStyles() {
         label: 'data(label)',
         width: 'data(width)',
         'curve-style': 'bezier',
-        'control-point-step-size': 46,
+        'control-point-step-size': 56,
         'line-color': '#64748b',
         'target-arrow-color': '#94a3b8',
         'target-arrow-shape': 'triangle',
         'arrow-scale': 1.05,
         color: '#e2e8f0',
         'font-family': 'Fira Code, ui-monospace, monospace',
-        'font-size': 10,
+        'font-size': 9.5,
         'font-weight': 500,
         'text-background-color': '#020617',
-        'text-background-opacity': 0.9,
+        'text-background-opacity': 0.94,
         'text-background-padding': '3px',
         'text-background-shape': 'roundrectangle',
         'text-border-color': '#334155',
         'text-border-width': 1,
-        'text-border-opacity': 0.85,
-        'text-rotation': 'autorotate',
+        'text-border-opacity': 0.9,
+        'text-rotation': 'none',
+        'text-margin-x': 'data(labelOffsetX)',
+        'text-margin-y': 'data(labelOffsetY)',
         'transition-property': 'line-color, target-arrow-color, opacity, width',
         'transition-duration': '160ms',
       },
@@ -394,6 +406,15 @@ function createCytoscapeStyles() {
         'z-index': 40,
       },
     },
+    // Đặt sau cùng để khi di chuột qua bất kỳ cạnh nào (kể cả đang tô sáng) nhãn luôn nổi lên trên cùng
+    {
+      selector: 'edge.edge-hovered',
+      style: {
+        'z-index': 60,
+        'text-background-opacity': 1,
+        'text-border-width': 1.5,
+      },
+    },
   ];
 }
 
@@ -459,6 +480,19 @@ export class GraphView {
       if (event.target === this.cy && this.onClearSelection) {
         this.onClearSelection();
       }
+    });
+
+    // Nổi nhãn cạnh lên trên cùng khi di chuột qua để đọc rõ mọi trọng số
+    this.cy.on('mouseover', 'edge', (event) => {
+      event.target.addClass('edge-hovered');
+    });
+    this.cy.on('mouseout', 'edge', (event) => {
+      event.target.removeClass('edge-hovered');
+    });
+
+    // Tự động tách lại nhãn cạnh sau khi người dùng kéo thả node
+    this.cy.on('dragfree', 'node', () => {
+      this.#resolveLabelOverlaps();
     });
 
     this.lastWidth = this.container.clientWidth;
@@ -533,17 +567,59 @@ export class GraphView {
 
     const layout = this.cy.layout(opts);
     layout.run();
+    this.#resolveLabelOverlaps();
     this.cy.resize();
-    this.cy.fit(undefined, 44);
+    this.cy.fit(undefined, 48);
+  }
+
+  #resolveLabelOverlaps() {
+    if (!this.available || !this.cy || this.cy.edges().length === 0) {
+      return;
+    }
+
+    const nodesPos = [];
+    this.cy.nodes().forEach((node) => {
+      const pos = node.position();
+      const size = Number(node.data('size')) || MIN_NODE_SIZE;
+      nodesPos.push({
+        id: node.id(),
+        x: pos.x,
+        y: pos.y,
+        radius: size / 2,
+      });
+    });
+
+    const edgesMeta = [];
+    this.cy.edges().forEach((edge) => {
+      edgesMeta.push({
+        id: edge.id(),
+        source: edge.data('source'),
+        target: edge.data('target'),
+        label: String(edge.data('label') ?? ''),
+        midpoint: edge.midpoint(),
+      });
+    });
+
+    const offsets = computeEdgeLabelOffsets(nodesPos, edgesMeta);
+    this.cy.batch(() => {
+      this.cy.edges().forEach((edge) => {
+        const off = offsets.get(edge.id()) ?? { dx: 0, dy: 0 };
+        edge.data('labelOffsetX', off.dx);
+        edge.data('labelOffsetY', off.dy);
+      });
+    });
   }
 
   #restoreDefaultEdgeLabels() {
+    let changed = false;
     this.cy.edges().forEach((edge) => {
       const defaultLabel = edge.data('defaultLabel');
       if (defaultLabel !== undefined && edge.data('label') !== defaultLabel) {
         edge.data('label', defaultLabel);
+        changed = true;
       }
     });
+    return changed;
   }
 
   applyHighlight(highlight) {
@@ -551,9 +627,10 @@ export class GraphView {
       return;
     }
 
+    let labelsChanged = false;
     this.cy.batch(() => {
       this.cy.elements().removeClass(ALL_VISUAL_CLASSES);
-      this.#restoreDefaultEdgeLabels();
+      labelsChanged = this.#restoreDefaultEdgeLabels();
       if (!highlight || !highlight.active) {
         return;
       }
@@ -597,6 +674,10 @@ export class GraphView {
         }
       });
     });
+
+    if (labelsChanged) {
+      this.#resolveLabelOverlaps();
+    }
   }
 
   /**
@@ -609,11 +690,13 @@ export class GraphView {
       return;
     }
 
+    let labelsChanged = false;
+
     this.cy.batch(() => {
       this.cy.elements().removeClass(ALL_VISUAL_CLASSES);
 
       if (!visual || !visual.active) {
-        this.#restoreDefaultEdgeLabels();
+        labelsChanged = this.#restoreDefaultEdgeLabels();
         return;
       }
 
@@ -621,16 +704,20 @@ export class GraphView {
         this.cy.edges().forEach((edge) => {
           const customLabel = visual.edgeLabels.get(edge.id());
           if (customLabel !== undefined) {
-            edge.data('label', customLabel);
+            if (edge.data('label') !== customLabel) {
+              edge.data('label', customLabel);
+              labelsChanged = true;
+            }
           } else {
             const defaultLabel = edge.data('defaultLabel');
-            if (defaultLabel !== undefined) {
+            if (defaultLabel !== undefined && edge.data('label') !== defaultLabel) {
               edge.data('label', defaultLabel);
+              labelsChanged = true;
             }
           }
         });
       } else {
-        this.#restoreDefaultEdgeLabels();
+        labelsChanged = this.#restoreDefaultEdgeLabels();
       }
 
       if (visual.mode === 'cycles') {
@@ -715,6 +802,10 @@ export class GraphView {
         });
       }
     });
+
+    if (labelsChanged) {
+      this.#resolveLabelOverlaps();
+    }
   }
 
   zoomBy(factor) {

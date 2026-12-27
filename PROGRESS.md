@@ -1,7 +1,7 @@
 # Tiến độ Dự án — Project I (Bank Transaction Anomaly Visualizer)
 
 > **Cập nhật lần cuối:** 2026-12-27  
-> **Trạng thái hiện tại:** Đã hoàn thành toàn bộ **Tuần 1–6** (hoàn thiện đồ án Project I) trên nền **C++17 + WebAssembly (Emscripten)**: `cpp/` (`g++`: **39/39 PASS, 0 warnings**), `src/wasm/algo.{js,wasm}` (Node.js & trình duyệt Wasm: **69/69 PASS**), giao diện web OLED Dark + Cytoscape.js với đầy đủ 3 chức năng, trình phát mô phỏng từng bước Play/Pause/Prev/Next/Speed đã kiểm thử E2E trên trình duyệt (0 lỗi Console, responsive Desktop/Tablet/Mobile), sẵn sàng triển khai tĩnh trên **GitHub Pages** và hoàn thiện sổ tay bảo vệ `docs/DEFENSE_QA.md`.
+> **Trạng thái hiện tại:** Đã hoàn thành toàn bộ **Tuần 1–6** (hoàn thiện đồ án Project I) trên nền **C++17 + WebAssembly (Emscripten)**: `cpp/` (`g++`: **39/39 PASS, 0 warnings**), `src/wasm/algo.{js,wasm}` (Node.js & trình duyệt Wasm: **71/71 PASS**), giao diện web OLED Dark + Cytoscape.js với đầy đủ 3 chức năng, trình phát mô phỏng từng bước Play/Pause/Prev/Next/Speed đã kiểm thử E2E trên trình duyệt (0 lỗi Console, responsive Desktop/Tablet/Mobile), sẵn sàng triển khai tĩnh trên **GitHub Pages** và hoàn thiện sổ tay bảo vệ `docs/DEFENSE_QA.md`.
 
 ## Lộ trình tổng thể
 - [x] **Tuần 1 – 2:** Bộ phân tích & validate đầu vào, CTDL đồ thị (gộp cạnh + lưu chi tiết giao dịch), cài đặt cốt lõi 3 thuật toán + unit tests.
@@ -29,7 +29,8 @@
 - [x] **Tuần 6:** Kiểm thử bộ test tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & ôn `docs/DEFENSE_QA.md`.
   - [x] Kiểm thử E2E trực tiếp trên trình duyệt (`index.html` & `tests/index.html`): xác nhận 3 chức năng, trình phát Play/Pause/Prev/Next/Speed/First/Last, trường hợp biên (`from == to`, `money <= 0`, sai định dạng, `k < 2`, `S == T`), responsive (Desktop `1440×900`, Tablet `1024×768`, Mobile `390×844`), 0 lỗi Console / Network
   - [x] Khắc phục lỗi thực tế trên trình duyệt `TypeError: Illegal invocation` trong `src/ui/playback.js` (bọc `globalThis.setInterval` / `globalThis.clearInterval`) và tinh chỉnh wrap thanh tab chế độ `.feature-tabs` trên mobile (`<= 600px`)
-  - [x] Bổ sung unit test hồi quy receiver `globalThis` trong `tests/playback.test.js` qua `test-engineer` (**39/39 C++ PASS**, **69/69 Node/Wasm PASS**)
+  - [x] Bổ sung unit test hồi quy receiver `globalThis` trong `tests/playback.test.js` và test tối ưu hiển thị đồ thị trong `tests/ui-helpers.test.js` (**39/39 C++ PASS**, **71/71 Node/Wasm PASS**)
+  - [x] Tối ưu trực quan hóa Cytoscape.js (`src/ui/graph-adapter.js`, `src/ui/graph-view.js`): tính kích thước node theo độ dài mã tài khoản (`54..82px`) + `text-max-width` động chống tràn viền, đổi nhãn cạnh nằm ngang (`text-rotation: 'none'`), nới khoảng cách layout & tự động tách nhãn chồng lấn 2D (`computeEdgeLabelOffsets`), nổi nhãn khi hover (`edge-hovered`)
   - [x] Kiểm tra điều kiện chạy tĩnh GitHub Pages (toàn bộ tài nguyên & `algo.wasm` dùng đường dẫn tương đối / `import.meta.url`, thêm `.nojekyll`, bổ sung hướng dẫn bật GitHub Pages trong `README.md`)
   - [x] Hoàn thiện sổ tay bảo vệ `docs/DEFENSE_QA.md` (bổ sung nhật ký Tuần 6 & kịch bản demo bảo vệ 3–5 phút)
 

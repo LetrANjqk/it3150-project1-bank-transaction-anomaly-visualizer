@@ -5,7 +5,7 @@
 ![Core](https://img.shields.io/badge/Core-C%2B%2B17%20%E2%86%92%20WebAssembly-00599C)
 ![Stack](https://img.shields.io/badge/UI-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
 ![Graph](https://img.shields.io/badge/Visualization-Cytoscape.js-0f766e)
-![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2069%20Wasm%20passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2071%20Wasm%20passing-16a34a)
 
 ---
 
@@ -191,7 +191,7 @@ npm test
 node tests/run-all.js
 ```
 
-Kết quả hiện tại: **69/69 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
+Kết quả hiện tại: **71/71 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
 
 ### 5. Triển khai tĩnh trên GitHub Pages
 
@@ -209,7 +209,7 @@ Dự án đã được cấu hình sẵn để chạy tĩnh 100% trên GitHub Pa
 - [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`cpp/stats.cpp`, `cpp/cycle_dfs.cpp`, `cpp/max_flow.cpp`) và bộ unit tests.
 - [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12`, chuyển toàn bộ lõi sang **C++17 + WebAssembly** (39/39 test C++ & 53/53 test Wasm PASS).
 - [x] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3 (39/39 test C++ & 68/68 test Wasm PASS).
-- [x] **Tuần 6:** Kiểm thử E2E trên trình duyệt & trường hợp biên, sửa lỗi `Illegal invocation` của timer trên trình duyệt + test hồi quy (**39/39 C++** & **69/69 Wasm PASS**), cấu hình chạy tĩnh **GitHub Pages**, hoàn thiện `docs/DEFENSE_QA.md`.
+- [x] **Tuần 6:** Kiểm thử E2E trên trình duyệt & trường hợp biên, sửa lỗi `Illegal invocation` của timer trên trình duyệt + test hồi quy, tối ưu hiển thị nhãn trọng số & kích thước node Cytoscape.js (**39/39 C++** & **71/71 Wasm PASS**), cấu hình chạy tĩnh **GitHub Pages**, hoàn thiện `docs/DEFENSE_QA.md`.
 
 ---
 

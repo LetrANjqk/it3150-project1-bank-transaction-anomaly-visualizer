@@ -11,8 +11,12 @@ import {
   formatTransactionLine,
 } from '../src/ui/format.js';
 import {
+  MIN_NODE_SIZE,
+  MAX_NODE_SIZE,
   buildCytoscapeElements,
   computeHighlightState,
+  computeMinNodeSizeForLabel,
+  computeEdgeLabelOffsets,
   makeEdgeId,
 } from '../src/ui/graph-adapter.js';
 import { AppState } from '../src/ui/state.js';
@@ -119,8 +123,8 @@ describe('ui/graph-adapter.js — Cytoscape element & highlight builders', () =>
     assertEqual(edges.length, 7);
 
     const sizes = nodes.map((n) => n.data.size);
-    assertTruthy(Math.max(...sizes) === 62, 'largest node should reach max size 62');
-    assertTruthy(Math.min(...sizes) >= 38, 'smallest node should be at least 38');
+    assertTruthy(Math.max(...sizes) === MAX_NODE_SIZE, `largest node should reach max size ${MAX_NODE_SIZE}`);
+    assertTruthy(Math.min(...sizes) >= MIN_NODE_SIZE, `smallest node should be at least ${MIN_NODE_SIZE}`);
 
     const merged = edges.find((e) => e.data.id === makeEdgeId('T00001', 'T00002'));
     assertTruthy(merged);
@@ -196,9 +200,58 @@ describe('ui/graph-adapter.js — Cytoscape element & highlight builders', () =>
     };
 
     const { nodes, edges } = buildCytoscapeElements(zeroGraph);
-    assertEqual(nodes[0].data.size, 38);
+    assertEqual(nodes[0].data.size, MIN_NODE_SIZE);
     assertEqual(edges[0].data.width, 2);
     assertDeepEqual(edges[0].data.atms, ['ATM1']);
+  });
+
+  test('computeMinNodeSizeForLabel scales node size for long account IDs and clamps at 82', () => {
+    assertEqual(computeMinNodeSizeForLabel('T00001'), 59);
+    assertEqual(computeMinNodeSizeForLabel('A'), MIN_NODE_SIZE);
+    assertTruthy(computeMinNodeSizeForLabel('ACC_12345') > MIN_NODE_SIZE);
+    assertEqual(computeMinNodeSizeForLabel('VERY_LONG_ACCOUNT_IDENTIFIER_999'), 82);
+
+    const longGraph = new TransactionGraph([
+      { from: 'ACC_LONG_NAME', to: 'T1', money: 100, timePoint: '08:00:00', timeSeconds: 28800, atm: 'ATM1' },
+    ]);
+    const { nodes } = buildCytoscapeElements(longGraph);
+    const longNode = nodes.find((n) => n.data.id === 'ACC_LONG_NAME');
+    assertTruthy(longNode && longNode.data.size === 82);
+    longGraph.dispose();
+  });
+
+  test('computeEdgeLabelOffsets separates crossing edge labels and avoids short-edge node overlap', () => {
+    // 2 cạnh cắt nhau trực giao tại đúng tâm (100, 100)
+    const crossingNodes = [
+      { id: 'A', x: 0, y: 100, radius: 30 },
+      { id: 'B', x: 200, y: 100, radius: 30 },
+      { id: 'C', x: 100, y: 0, radius: 30 },
+      { id: 'D', x: 100, y: 200, radius: 30 },
+    ];
+    const crossingEdges = [
+      { id: 'e1', source: 'A', target: 'B', label: '1.800', midpoint: { x: 100, y: 100 } },
+      { id: 'e2', source: 'C', target: 'D', label: '900', midpoint: { x: 100, y: 100 } },
+    ];
+    const offCross = computeEdgeLabelOffsets(crossingNodes, crossingEdges);
+    const o1 = offCross.get('e1');
+    const o2 = offCross.get('e2');
+    assertTruthy(o1 && o2);
+    assertTruthy(
+      Math.hypot(o1.dx - o2.dx, o1.dy - o2.dy) >= 15,
+      'nhãn 2 cạnh cắt nhau phải được đẩy tách khỏi nhau',
+    );
+
+    // Cạnh rất ngắn khiến nhãn dài chạm node đầu mút -> phải tự dịch lệch ra ngoài
+    const shortNodes = [
+      { id: 'S', x: 0, y: 0, radius: 32 },
+      { id: 'T', x: 76, y: 0, radius: 32 },
+    ];
+    const shortEdges = [
+      { id: 'eShort', source: 'S', target: 'T', label: '2.000 / 2.000', midpoint: { x: 38, y: 0 } },
+    ];
+    const offShort = computeEdgeLabelOffsets(shortNodes, shortEdges);
+    const os = offShort.get('eShort');
+    assertTruthy(os && Math.hypot(os.dx, os.dy) > 0, 'nhãn cạnh ngắn phải dịch ra khỏi node đầu mút');
   });
 
   test('computeHighlightState keeps JSON edge IDs consistent on collisions and combines filters safely', () => {

@@ -13,12 +13,29 @@ export function makeEdgeId(from, to) {
   return JSON.stringify([from, to]);
 }
 
+export const MIN_NODE_SIZE = 54;
+export const MAX_NODE_SIZE = 74;
+const MAX_LABEL_NODE_SIZE = 82;
+
 function scaleValue(value, maxValue, minOut, maxOut) {
   if (!Number.isFinite(value) || !Number.isFinite(maxValue) || maxValue <= 0) {
     return minOut;
   }
   const ratio = Math.min(1, Math.max(0, value / maxValue));
   return Math.round((minOut + ratio * (maxOut - minOut)) * 100) / 100;
+}
+
+/**
+ * Tính đường kính tối thiểu của node theo độ dài nhãn để mã tài khoản không tràn ra viền ngoài.
+ *
+ * @param {string} label
+ * @returns {number}
+ */
+export function computeMinNodeSizeForLabel(label) {
+  const len = typeof label === 'string' ? label.length : 0;
+  // Fira Code 10.5px rộng ~6.6px/ký tự; cộng thêm đệm 2 bên và viền node
+  const needed = Math.ceil(len * 6.8) + 18;
+  return Math.min(MAX_LABEL_NODE_SIZE, Math.max(MIN_NODE_SIZE, needed));
 }
 
 /**
@@ -58,6 +75,8 @@ export function buildCytoscapeElements(graph) {
   const nodes = [];
   for (const [id, entry] of statsByAccount.entries()) {
     const { stats, totalVolume } = entry;
+    const scaledSize = scaleValue(totalVolume, maxVolume, MIN_NODE_SIZE, MAX_NODE_SIZE);
+    const size = Math.max(scaledSize, computeMinNodeSizeForLabel(id));
     nodes.push({
       group: 'nodes',
       data: {
@@ -70,7 +89,7 @@ export function buildCytoscapeElements(graph) {
         sentCount: stats.sentCount,
         receivedCount: stats.receivedCount,
         txCount: stats.txCount,
-        size: scaleValue(totalVolume, maxVolume, 38, 62),
+        size,
       },
     });
   }
@@ -96,6 +115,8 @@ export function buildCytoscapeElements(graph) {
         count: edge.count,
         label,
         defaultLabel: label,
+        labelOffsetX: 0,
+        labelOffsetY: 0,
         atms,
         width: scaleValue(edge.totalMoney, maxEdgeMoney, 2, 7),
       },
@@ -485,4 +506,140 @@ export function computeMaxFlowStepVisual(step, context = {}) {
     unreachableNodes,
     edgeLabels,
   };
+}
+
+function rectOverlapArea(a, b) {
+  const ox = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+  if (ox <= 0) return 0;
+  const oy = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+  if (oy <= 0) return 0;
+  return ox * oy;
+}
+
+function rectNodeOverlapArea(rect, node) {
+  const pad = 4;
+  const r = (Number.isFinite(node.radius) ? node.radius : MIN_NODE_SIZE / 2) + pad;
+  const nodeBox = {
+    x1: node.x - r,
+    y1: node.y - r,
+    x2: node.x + r,
+    y2: node.y + r,
+  };
+  return rectOverlapArea(rect, nodeBox);
+}
+
+/**
+ * Tính độ lệch `(dx, dy)` cho nhãn từng cạnh để tránh nhãn trọng số đè lên nhau
+ * hoặc bị che khuất bởi các node sau khi dàn trang.
+ * Hàm thuần — chạy trực tiếp trên Node.js để kiểm thử đơn vị.
+ *
+ * @param {Array<{ id: string, x: number, y: number, radius: number }>} nodesPos
+ * @param {Array<{ id: string, source: string, target: string, label: string, midpoint?: { x: number, y: number } }>} edgesMeta
+ * @returns {Map<string, { dx: number, dy: number }>}
+ */
+export function computeEdgeLabelOffsets(nodesPos, edgesMeta) {
+  const offsets = new Map();
+  if (!Array.isArray(nodesPos) || !Array.isArray(edgesMeta) || edgesMeta.length === 0) {
+    return offsets;
+  }
+
+  const nodeMap = new Map();
+  for (const n of nodesPos) {
+    if (n && typeof n.id === 'string' && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      nodeMap.set(n.id, n);
+    }
+  }
+
+  const placedBoxes = [];
+
+  for (const edge of edgesMeta) {
+    if (!edge || typeof edge.id !== 'string') continue;
+    const src = nodeMap.get(edge.source);
+    const tgt = nodeMap.get(edge.target);
+    if (!src || !tgt) {
+      offsets.set(edge.id, { dx: 0, dy: 0 });
+      continue;
+    }
+
+    const mx = Number.isFinite(edge.midpoint?.x) ? edge.midpoint.x : (src.x + tgt.x) / 2;
+    const my = Number.isFinite(edge.midpoint?.y) ? edge.midpoint.y : (src.y + tgt.y) / 2;
+
+    const labelStr = typeof edge.label === 'string' ? edge.label : '';
+    const halfW = Math.max(18, Math.ceil(labelStr.length * 3.1) + 7);
+    const halfH = 11;
+
+    const vx = tgt.x - src.x;
+    const vy = tgt.y - src.y;
+    const len = Math.hypot(vx, vy) || 1;
+    const ux = vx / len;
+    const uy = vy / len;
+    const nx = -uy;
+    const ny = ux;
+
+    const along1 = Math.min(34, len * 0.17);
+    const along2 = Math.min(54, len * 0.27);
+
+    const candidates = [
+      { dx: 0, dy: 0 },
+      { dx: nx * 18, dy: ny * 18 },
+      { dx: -nx * 18, dy: -ny * 18 },
+      { dx: ux * along1, dy: uy * along1 },
+      { dx: -ux * along1, dy: -uy * along1 },
+      { dx: nx * 30, dy: ny * 30 },
+      { dx: -nx * 30, dy: -ny * 30 },
+      { dx: ux * along2, dy: uy * along2 },
+      { dx: -ux * along2, dy: -uy * along2 },
+      { dx: ux * along1 + nx * 20, dy: uy * along1 + ny * 20 },
+      { dx: ux * along1 - nx * 20, dy: uy * along1 - ny * 20 },
+      { dx: -ux * along1 + nx * 20, dy: -uy * along1 + ny * 20 },
+      { dx: -ux * along1 - nx * 20, dy: -uy * along1 - ny * 20 },
+      { dx: nx * 42, dy: ny * 42 },
+      { dx: -nx * 42, dy: -ny * 42 },
+    ];
+
+    let best = { dx: 0, dy: 0 };
+    let bestBox = { x1: mx - halfW, y1: my - halfH, x2: mx + halfW, y2: my + halfH };
+    let bestScore = Infinity;
+
+    for (const cand of candidates) {
+      const cx = mx + cand.dx;
+      const cy = my + cand.dy;
+      const box = {
+        x1: cx - halfW,
+        y1: cy - halfH,
+        x2: cx + halfW,
+        y2: cy + halfH,
+      };
+
+      let labelPenalty = 0;
+      for (const prev of placedBoxes) {
+        labelPenalty += rectOverlapArea(box, prev);
+      }
+
+      let nodePenalty = 0;
+      for (const node of nodeMap.values()) {
+        nodePenalty += rectNodeOverlapArea(box, node);
+      }
+
+      const distPenalty = 0.002 * (cand.dx * cand.dx + cand.dy * cand.dy);
+      const score = labelPenalty * 3 + nodePenalty * 2 + distPenalty;
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = cand;
+        bestBox = box;
+        if (labelPenalty === 0 && nodePenalty === 0 && cand.dx === 0 && cand.dy === 0) {
+          break;
+        }
+      }
+    }
+
+    placedBoxes.push(bestBox);
+    offsets.set(edge.id, {
+      dx: (Math.round(best.dx * 10) / 10) || 0,
+      dy: (Math.round(best.dy * 10) / 10) || 0,
+    });
+  }
+
+  return offsets;
 }
