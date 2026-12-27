@@ -14,7 +14,7 @@
   - [x] Bổ sung mẫu `multiCluster12` (12 tài khoản, 18 GD, 6 ATM, chu trình 3 & 4 theo thời gian tăng dần, cạnh song song & 2 chiều)
   - [x] Tách module logic UI thuần (`src/ui/format.js`, `src/ui/graph-adapter.js`, `src/ui/state.js`) + unit tests (`tests/ui-helpers.test.js`)
   - [x] Giao diện OLED Dark Mode responsive (`styles/tokens.css`, `styles/main.css`, `index.html`) theo `ui-ux-pro-max`, kèm SRI cho Cytoscape.js CDN và hỗ trợ bàn phím WAI-ARIA
-  - [x] Tích hợp Cytoscape.js (`src/ui/graph-view.js`): cạnh cong `bezier` hai chiều, layout `cose`/`circle`/`breadthfirst`/`grid`, zoom/fit, highlight và fallback offline
+  - [x] Tích hợp Cytoscape.js (`src/ui/graph-view.js`): cạnh cong `bezier` hai chiều, layout `cose`/`circle`/`breadthfirst`, zoom/fit, highlight và fallback offline
   - [x] 3 phương thức nhập liệu & chẩn đoán lỗi/cảnh báo theo dòng có nhảy tới dòng (`src/ui/input-panel.js`)
   - [x] Chức năng 1 hoàn chỉnh (`src/ui/stats-panel.js`): KPI strip, lọc ATM (dropdown/chip/tóm tắt GD), bảng xếp hạng tìm kiếm & sắp xếp đa tiêu chí, Detail Inspector cho cả Tài khoản & Cạnh gộp
   - [x] Cài đặt Emscripten SDK tại `C:\emsdk` (`em++ 7.0.5`), tạo `cpp/wasm_bridge.cpp`, `cpp/json_writer.hpp`, `src/wasm/engine.js`, `scripts/test-cpp.ps1`, `scripts/build-wasm.ps1`

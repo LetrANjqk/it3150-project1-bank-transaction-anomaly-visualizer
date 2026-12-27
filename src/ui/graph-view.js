@@ -61,13 +61,6 @@ const LAYOUT_OPTIONS = {
     avoidOverlap: true,
     spacingFactor: 1.65,
   },
-  grid: {
-    name: 'grid',
-    animate: false,
-    padding: 56,
-    avoidOverlap: true,
-    spacingFactor: 1.35,
-  },
 };
 
 function createCytoscapeStyles() {
@@ -560,9 +553,9 @@ export class GraphView {
     const baseOpts = LAYOUT_OPTIONS[layoutName] ?? LAYOUT_OPTIONS.cose;
     const opts = { ...baseOpts };
 
-    // Tự chuyển sang lưới cho đồ thị rất nhỏ để breadthfirst không xếp chồng khó nhìn
+    // Tự chuyển sang vòng tròn cho đồ thị rất nhỏ để breadthfirst không xếp chồng khó nhìn
     if (layoutName === 'breadthfirst' && this.cy.nodes().length <= 2) {
-      opts.name = 'grid';
+      opts.name = 'circle';
     }
 
     const layout = this.cy.layout(opts);

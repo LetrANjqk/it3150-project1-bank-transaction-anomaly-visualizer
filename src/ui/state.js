@@ -8,7 +8,7 @@ import { formatTransactionLine } from './format.js';
 
 const VALID_INPUT_TABS = new Set(['samples', 'paste', 'form']);
 const VALID_FEATURE_TABS = new Set(['stats', 'cycles', 'maxflow']);
-const VALID_LAYOUTS = new Set(['cose', 'circle', 'breadthfirst', 'grid']);
+const VALID_LAYOUTS = new Set(['cose', 'circle', 'breadthfirst']);
 
 /**
  * Trình quản lý trạng thái phía client (có thể đăng ký lắng nghe thay đổi).

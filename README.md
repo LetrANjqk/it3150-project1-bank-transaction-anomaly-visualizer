@@ -39,7 +39,7 @@ Toàn bộ cấu trúc dữ liệu và thuật toán được viết bằng **C+
 | **Chức năng 2 — Phát hiện chu trình (DFS)** | Tìm chu trình đơn độ dài `k` từ tài khoản xuất phát, tùy chọn ràng buộc thời gian không giảm (`t1 <= t2 <= ... <= tk`), dừng sớm / giới hạn kết quả, mô phỏng từng bước Play/Pause/Prev/Next/Speed từ `steps[]` | `cpp/cycle_dfs.{hpp,cpp}`, `src/ui/cycle-panel.js` | Hoàn thành |
 | **Chức năng 3 — Luồng cực đại & Min-Cut** | Edmonds-Karp (`O(V × E²)`) dùng BFS trên đồ thị thặng dư + BFS tìm lát cắt nhỏ nhất (`u ∈ R, v ∉ R`), mô phỏng từng bước & tô sáng cạnh ngược hoàn trả luồng từ `steps[]` | `cpp/max_flow.{hpp,cpp}`, `src/ui/maxflow-panel.js` | Hoàn thành |
 | **Cầu nối WebAssembly (Embind)** | Biên dịch C++17 → `algo.{js,wasm}` chạy trên cả trình duyệt lẫn Node.js, bọc API đồng bộ và giải phóng bộ nhớ qua `dispose()` | `cpp/wasm_bridge.cpp`, `src/wasm/engine.js` | Hoàn thành |
-| **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 4 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu), chẩn đoán lỗi theo dòng & trình phát mô phỏng dùng chung | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành |
+| **Giao diện web & Trực quan hóa** | Giao diện OLED Dark responsive, tích hợp Cytoscape.js (`bezier` 2 chiều, 3 layout, zoom/fit, SRI, fallback offline), 3 cách nhập liệu (4 bộ mẫu 4–12 TK, dán text, biểu mẫu), chẩn đoán lỗi theo dòng & trình phát mô phỏng dùng chung | `index.html`, `styles/`, `src/ui/`, `src/app.js` | Hoàn thành |
 
 ---
 
