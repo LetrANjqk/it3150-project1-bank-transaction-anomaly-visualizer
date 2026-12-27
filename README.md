@@ -5,7 +5,7 @@
 ![Core](https://img.shields.io/badge/Core-C%2B%2B17%20%E2%86%92%20WebAssembly-00599C)
 ![Stack](https://img.shields.io/badge/UI-HTML%20%7C%20CSS%20%7C%20JS%20ES%20Modules-2563eb)
 ![Graph](https://img.shields.io/badge/Visualization-Cytoscape.js-0f766e)
-![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2068%20Wasm%20passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-39%20C%2B%2B%20%7C%2069%20Wasm%20passing-16a34a)
 
 ---
 
@@ -25,7 +25,7 @@
 
 Dự án mô hình hóa mạng giao dịch ngân hàng dưới dạng **đồ thị có hướng có trọng số** (`TransactionGraph`), trong đó các giao dịch song song cùng chiều `A -> B` được gộp tổng số tiền thành một cạnh duy nhất nhưng vẫn lưu lại đầy đủ từng bản ghi gốc (`money`, `timePoint`, `timeSeconds`, `atm`).
 
-Toàn bộ cấu trúc dữ liệu và thuật toán được viết bằng **C++17 chuẩn STL** trong `cpp/` (dễ đọc, dễ học, test native bằng `g++`), sau đó biên dịch bằng **Emscripten (`em++` + Embind)** thành `src/wasm/algo.{js,wasm}` và bọc qua `src/wasm/engine.js` để chạy trực tiếp trong trình duyệt lẫn Node.js. Hai thuật toán duyệt đồ thị (DFS và Edmonds-Karp) dùng cơ chế **ghi trước danh sách bước (`steps[]`) tự chứa** thay vì `setTimeout`, sẵn sàng cho trình phát mô phỏng **Play / Pause / Prev / Next / Speed** ở Tuần 5.
+Toàn bộ cấu trúc dữ liệu và thuật toán được viết bằng **C++17 chuẩn STL** trong `cpp/` (dễ đọc, dễ học, test native bằng `g++`), sau đó biên dịch bằng **Emscripten (`em++` + Embind)** thành `src/wasm/algo.{js,wasm}` và bọc qua `src/wasm/engine.js` để chạy trực tiếp trong trình duyệt lẫn Node.js. Hai thuật toán duyệt đồ thị (DFS và Edmonds-Karp) dùng cơ chế **ghi trước danh sách bước (`steps[]`) tự chứa** thay vì `setTimeout`, phục vụ trình phát mô phỏng **Play / Pause / Prev / Next / Speed** trực tiếp trên đồ thị.
 
 ---
 
@@ -74,6 +74,7 @@ Quy tắc kiểm tra hợp lệ:
 ```text
 .
 ├── .gitignore
+├── .nojekyll
 ├── AGENTS.md
 ├── PROGRESS.md
 ├── README.md
@@ -190,7 +191,16 @@ npm test
 node tests/run-all.js
 ```
 
-Kết quả hiện tại: **68/68 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
+Kết quả hiện tại: **69/69 passed, 0 failed** (chạy trực tiếp trên `src/wasm/algo.wasm`).
+
+### 5. Triển khai tĩnh trên GitHub Pages
+
+Dự án đã được cấu hình sẵn để chạy tĩnh 100% trên GitHub Pages (toàn bộ CSS/JS/tests dùng đường dẫn tương đối, `src/wasm/algo.js` nạp `algo.wasm` qua `new URL("algo.wasm", import.meta.url)` nên tương thích cả đường dẫn con `/<repo>/`, và có sẵn tệp `.nojekyll`):
+
+1. Mở kho lưu trữ trên GitHub → chọn tab **Settings** → mục **Pages** ở thanh bên trái.
+2. Tại **Build and deployment**, chọn **Source:** `Deploy from a branch`.
+3. Chọn **Branch:** `main`, thư mục **`/(root)`**, rồi nhấn **Save**.
+4. Chờ 1–2 phút, truy cập link dạng `https://<username>.github.io/<repo>/` (và trang kiểm thử tại `.../tests/index.html`).
 
 ---
 
@@ -199,7 +209,7 @@ Kết quả hiện tại: **68/68 passed, 0 failed** (chạy trực tiếp trên
 - [x] **Tuần 1 – 2:** Parser/Validator, CTDL đồ thị (`TransactionGraph`, `ResidualGraph`), cài đặt cốt lõi 3 thuật toán (`cpp/stats.cpp`, `cpp/cycle_dfs.cpp`, `cpp/max_flow.cpp`) và bộ unit tests.
 - [x] **Tuần 3 – 4:** Giao diện web OLED Dark responsive, tích hợp **Cytoscape.js**, Chức năng 1 hoàn chỉnh, 3 phương thức nhập liệu, mẫu `multiCluster12`, chuyển toàn bộ lõi sang **C++17 + WebAssembly** (39/39 test C++ & 53/53 test Wasm PASS).
 - [x] **Tuần 5:** Trình phát mô phỏng từng bước (Play/Pause/Prev/Next/Speed + khung log giải thích) cho Chức năng 2 & Chức năng 3 (39/39 test C++ & 68/68 test Wasm PASS).
-- [ ] **Tuần 6:** Kiểm thử tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & chuẩn bị bảo vệ.
+- [x] **Tuần 6:** Kiểm thử E2E trên trình duyệt & trường hợp biên, sửa lỗi `Illegal invocation` của timer trên trình duyệt + test hồi quy (**39/39 C++** & **69/69 Wasm PASS**), cấu hình chạy tĩnh **GitHub Pages**, hoàn thiện `docs/DEFENSE_QA.md`.
 
 ---
 

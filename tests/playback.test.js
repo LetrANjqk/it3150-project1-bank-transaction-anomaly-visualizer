@@ -342,6 +342,65 @@ describe('ui/playback.js — PlaybackController', () => {
     ctrl.clear();
     assertEqual(hits, hitsAfterDispose);
   });
+
+  test('dùng mặc định globalThis.setInterval/clearInterval với đúng receiver globalThis (chống Illegal invocation)', () => {
+    const origSetInterval = globalThis.setInterval;
+    const origClearInterval = globalThis.clearInterval;
+    let nextId = 100;
+    const active = new Map();
+    const calls = { set: [], clear: [] };
+
+    globalThis.setInterval = function strictSetInterval(cb, ms) {
+      if (this !== globalThis) {
+        throw new TypeError('Illegal invocation');
+      }
+      const id = nextId;
+      nextId += 1;
+      active.set(id, cb);
+      calls.set.push({ id, ms });
+      return id;
+    };
+    globalThis.clearInterval = function strictClearInterval(id) {
+      if (this !== globalThis) {
+        throw new TypeError('Illegal invocation');
+      }
+      active.delete(id);
+      calls.clear.push(id);
+    };
+
+    try {
+      // Không truyền setIntervalFn/clearIntervalFn; đồng thời kiểm tra fallback baseIntervalMs = 900, speed = 1
+      const ctrl = new PlaybackController({ baseIntervalMs: 0, speed: 0 });
+      ctrl.load([{ id: 0 }, { id: 1 }, { id: 2 }]);
+      ctrl.play();
+
+      assertEqual(ctrl.getState().playing, true);
+      assertEqual(calls.set.length, 1);
+      assertEqual(calls.set[0].ms, 900);
+      assertEqual(active.size, 1);
+
+      // Tick tới bước cuối -> tự dừng và gọi clearInterval mặc định với this === globalThis
+      const firstId = calls.set[0].id;
+      active.get(firstId)();
+      assertEqual(ctrl.getState().index, 1);
+      active.get(firstId)();
+      assertEqual(ctrl.getState().index, 2);
+      assertEqual(ctrl.getState().playing, false);
+      assertEqual(active.size, 0);
+      assertDeepEqual(calls.clear, [firstId]);
+
+      // Phát lại rồi dispose() -> gọi clearInterval mặc định với đúng receiver
+      ctrl.play();
+      assertEqual(active.size, 1);
+      const secondId = calls.set[1].id;
+      ctrl.dispose();
+      assertEqual(active.size, 0);
+      assertDeepEqual(calls.clear, [firstId, secondId]);
+    } finally {
+      globalThis.setInterval = origSetInterval;
+      globalThis.clearInterval = origClearInterval;
+    }
+  });
 });
 
 describe('ui/graph-adapter.js — computeCycleStepVisual', () => {

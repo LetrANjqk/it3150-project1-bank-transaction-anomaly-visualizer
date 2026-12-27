@@ -1789,6 +1789,16 @@ body {
   .canvas-wrap {
     min-height: 340px;
   }
+
+  .feature-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .feature-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

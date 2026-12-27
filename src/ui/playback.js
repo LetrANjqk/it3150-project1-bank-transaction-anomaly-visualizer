@@ -39,8 +39,12 @@ export class PlaybackController {
     const rawBase = options?.baseIntervalMs;
     this.baseIntervalMs = Number.isFinite(rawBase) && rawBase > 0 ? rawBase : 900;
     this.speed = clampSpeed(options?.speed ?? 1);
-    this.setIntervalFn = typeof options?.setIntervalFn === 'function' ? options.setIntervalFn : setInterval;
-    this.clearIntervalFn = typeof options?.clearIntervalFn === 'function' ? options.clearIntervalFn : clearInterval;
+    this.setIntervalFn = typeof options?.setIntervalFn === 'function'
+      ? options.setIntervalFn
+      : (fn, ms) => globalThis.setInterval(fn, ms);
+    this.clearIntervalFn = typeof options?.clearIntervalFn === 'function'
+      ? options.clearIntervalFn
+      : (id) => globalThis.clearInterval(id);
 
     this.steps = [];
     this.index = -1;

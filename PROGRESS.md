@@ -1,7 +1,7 @@
 # Tiến độ Dự án — Project I (Bank Transaction Anomaly Visualizer)
 
 > **Cập nhật lần cuối:** 2026-12-27  
-> **Trạng thái hiện tại:** Đã hoàn thành toàn bộ **Tuần 1–5** trên nền **C++17 + WebAssembly (Emscripten)**: `cpp/` (`g++`: **39/39 PASS, 0 warnings**), `src/wasm/algo.{js,wasm}` (Node.js & trình duyệt Wasm: **68/68 PASS**), giao diện web OLED Dark + Cytoscape.js với đầy đủ 3 chức năng và trình phát mô phỏng từng bước Play/Pause/Prev/Next/Speed, toàn bộ ghi chú source code JS/CSS/HTML/tests đã chuẩn hóa sang tiếng Việt có dấu.
+> **Trạng thái hiện tại:** Đã hoàn thành toàn bộ **Tuần 1–6** (hoàn thiện đồ án Project I) trên nền **C++17 + WebAssembly (Emscripten)**: `cpp/` (`g++`: **39/39 PASS, 0 warnings**), `src/wasm/algo.{js,wasm}` (Node.js & trình duyệt Wasm: **69/69 PASS**), giao diện web OLED Dark + Cytoscape.js với đầy đủ 3 chức năng, trình phát mô phỏng từng bước Play/Pause/Prev/Next/Speed đã kiểm thử E2E trên trình duyệt (0 lỗi Console, responsive Desktop/Tablet/Mobile), sẵn sàng triển khai tĩnh trên **GitHub Pages** và hoàn thiện sổ tay bảo vệ `docs/DEFENSE_QA.md`.
 
 ## Lộ trình tổng thể
 - [x] **Tuần 1 – 2:** Bộ phân tích & validate đầu vào, CTDL đồ thị (gộp cạnh + lưu chi tiết giao dịch), cài đặt cốt lõi 3 thuật toán + unit tests.
@@ -26,7 +26,13 @@
   - [x] `src/ui/cycle-panel.js` & `src/ui/maxflow-panel.js`: kết nối đầy đủ form, validate (`k` trong `2..15`, `S != T`), danh sách chu trình / đường tăng luồng (nhấn nhảy thẳng tới bước tương ứng, hỗ trợ `overrideCycle` khi log bị cắt `maxSteps`), hộp tập đỉnh & cạnh **Min-Cut**, nút đảo chiều `S ↔ T`
   - [x] `index.html`, `styles/tokens.css`, `styles/main.css`, `src/app.js`: bỏ badge "Tuần 5", legend động theo tab, tạm dừng mô phỏng khi chuyển tab, chuẩn hóa ghi chú tiếng Việt có dấu toàn bộ JS/CSS/HTML/tests
   - [x] `tests/playback.test.js` (15 test mới, tổng **68/68 Wasm PASS**, **39/39 C++ PASS**) + rà soát qua `test-engineer` & `code-reviewer`
-- [ ] **Tuần 6:** Kiểm thử bộ test tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & ôn `docs/DEFENSE_QA.md`.
+- [x] **Tuần 6:** Kiểm thử bộ test tổng hợp & trường hợp biên, triển khai **GitHub Pages**, hoàn thiện báo cáo & ôn `docs/DEFENSE_QA.md`.
+  - [x] Kiểm thử E2E trực tiếp trên trình duyệt (`index.html` & `tests/index.html`): xác nhận 3 chức năng, trình phát Play/Pause/Prev/Next/Speed/First/Last, trường hợp biên (`from == to`, `money <= 0`, sai định dạng, `k < 2`, `S == T`), responsive (Desktop `1440×900`, Tablet `1024×768`, Mobile `390×844`), 0 lỗi Console / Network
+  - [x] Khắc phục lỗi thực tế trên trình duyệt `TypeError: Illegal invocation` trong `src/ui/playback.js` (bọc `globalThis.setInterval` / `globalThis.clearInterval`) và tinh chỉnh wrap thanh tab chế độ `.feature-tabs` trên mobile (`<= 600px`)
+  - [x] Bổ sung unit test hồi quy receiver `globalThis` trong `tests/playback.test.js` qua `test-engineer` (**39/39 C++ PASS**, **69/69 Node/Wasm PASS**)
+  - [x] Kiểm tra điều kiện chạy tĩnh GitHub Pages (toàn bộ tài nguyên & `algo.wasm` dùng đường dẫn tương đối / `import.meta.url`, thêm `.nojekyll`, bổ sung hướng dẫn bật GitHub Pages trong `README.md`)
+  - [x] Hoàn thiện sổ tay bảo vệ `docs/DEFENSE_QA.md` (bổ sung nhật ký Tuần 6 & kịch bản demo bảo vệ 3–5 phút)
 
-## Bước tiếp theo ngay bây giờ
-1. Bắt đầu **Tuần 6**: kiểm thử end-to-end trên trình duyệt (kể cả trang GitHub Pages sau khi bật Pages), bổ sung kiểm thử tổng hợp trường hợp biên nếu cần, hoàn thiện báo cáo Project I và ôn luyện `docs/DEFENSE_QA.md`.
+## Trạng thái sẵn sàng bảo vệ
+- Toàn bộ mã nguồn, unit tests, tài liệu và cấu hình tĩnh cho GitHub Pages đã hoàn tất và đồng bộ trên nhánh `main`.
+- Chỉ cần bật GitHub Pages (Settings → Pages → Branch `main` / folder `/(root)`) là có link demo trực tuyến để đính kèm báo cáo và trình chiếu bảo vệ.
