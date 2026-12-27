@@ -54,7 +54,7 @@
 - Thay vào đó, lõi C++17 chạy thuần túy trên WebAssembly để sinh ra mảng các sự kiện/snapshot trạng thái (`steps[]`), sau đó `PlaybackController` (`src/ui/playback.js`) chỉ việc render theo chỉ số `currentStep` → code thuật toán sạch, dễ unit-test, hỗ trợ cả **First / Prev / Play / Pause / Next / Last / Speed / Thanh trượt tiến độ** và nhảy thẳng tới bước bất kỳ từ nhật ký hoặc danh sách kết quả.
 
 ### Q10. Tại sao chọn Cytoscape.js thay vì tự vẽ Canvas/SVG hay dùng D3.js?
-- **Cytoscape.js** được thiết kế chuyên cho đồ thị có hướng/trọng số: hỗ trợ sẵn cạnh cong khi có 2 chiều $A \to B$ và $B \to A$ (tránh đè nhãn lên nhau), gắn nhãn trực tiếp lên cạnh (`flow/capacity`), nhiều thuật toán dàn trang (`breadthfirst`, `cose`, `circle`), zoom/pan mượt và API đổi style từng đỉnh/cạnh rất gọn cho animation thuật toán.
+- **Cytoscape.js** được thiết kế chuyên cho đồ thị có hướng/trọng số: hỗ trợ sẵn cạnh cong khi có 2 chiều $A \to B$ và $B \to A$ (tránh đè nhãn lên nhau), gắn nhãn trực tiếp lên cạnh (`flow/capacity`), các thuật toán dàn trang linh hoạt (`cose`, `circle`), zoom/pan mượt và API đổi style từng đỉnh/cạnh rất gọn cho animation thuật toán.
 
 ### Q11. Tại sao em viết lõi thuật toán bằng C++17 rồi biên dịch sang WebAssembly bằng Emscripten?
 - **Lý do học thuật & dễ bảo vệ:** Toàn bộ CTDL&GT em học đều cài đặt bằng C++ STL (`std::unordered_map`, `std::unordered_set`, `std::vector`, `std::queue`, `std::sort`). Viết lõi trong `cpp/` giúp code rõ ràng, gần gũi, dễ đọc và test native độc lập bằng `g++`.

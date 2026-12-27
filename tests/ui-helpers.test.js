@@ -448,8 +448,10 @@ describe('ui/state.js — AppState synchronization & edge cases', () => {
     appState.setActiveFeatureTab('cycles');
     assertEqual(appState.getState().activeFeatureTab, 'cycles');
 
+    appState.setLayout('circle');
+    assertEqual(appState.getState().layoutName, 'circle');
     appState.setLayout('breadthfirst');
-    assertEqual(appState.getState().layoutName, 'breadthfirst');
+    assertEqual(appState.getState().layoutName, 'cose');
   });
 
   test('loadRawText, clearData, addTransactionFromForm on empty/CRLF, and clearDetail work cleanly', () => {
